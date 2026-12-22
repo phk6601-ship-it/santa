@@ -173,7 +173,7 @@ class Game{
     const dayI=this.mode==='day'?DAYS.indexOf(D):0;
     let base=(18+4.5*n)*(this.mode==='final'?Math.max(.42,1-.035*(this.lv-1)):1-.035*dayI)*K.pat*UPS.stove.lv[this.up.stove|0];
     if(D&&D.storm)base*=.78;if(this.card==='crowd')base*=.85;if(this.card==='calm')base*=1.45;
-    this.cust[i]={kind,need,n,pat:base,max:base,mood:0,out:0,inn:.35,pay:0,gold:true,santa:kind==='santa'};
+    this.cid=(this.cid||0)+1;this.cust[i]={id:this.cid,kind,need,n,pat:base,max:base,mood:0,out:0,inn:.35,pay:0,gold:true,santa:kind==='santa'};
     this.emit('arrive',{i});return true;
   }
   tapGrill(i){

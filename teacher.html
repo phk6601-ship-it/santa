@@ -22,6 +22,10 @@ main{margin:0 24px 24px;background:var(--cream);border:4px solid var(--ol);borde
 table{width:100%;border-collapse:collapse}th{font-weight:400;text-align:left;color:#7a5f5f;font-size:17px;padding:5px 9px}td{border-top:2px dashed #e0c08d;padding:6px 9px}td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 #pw{position:fixed;inset:0;background:var(--night);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:50;font-size:30px}#pw .c{width:200px;height:206px}#pw input{height:62px;width:250px;border:4px solid var(--ol);border-radius:16px;font-size:30px;text-align:center;color:var(--ol)}#pw small{font-size:21px;min-height:28px;color:#ffc9c4;text-align:center}
 #ask{position:fixed;inset:0;background:rgba(16,39,63,.7);display:flex;align-items:center;justify-content:center;z-index:60}#ask>div{background:var(--cream);border:5px solid var(--ol);border-radius:24px;padding:28px 34px;max-width:560px;font-size:25px;line-height:1.4}#ask .rowb{margin-top:20px;justify-content:flex-end}
+/* 포차 구경 */
+.look{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:11px}.tl{border:4px solid var(--ol);border-top-width:15px;border-radius:15px;background:#fff;padding:7px 10px;text-align:left;display:flex;flex-direction:column;gap:2px;line-height:1.2;color:var(--ol)}.tl .a{font-size:20px;white-space:nowrap;overflow:hidden}.tl b{font-weight:400;font-size:25px;color:#c0232f}.tl .z{display:flex;align-items:center;font-size:16px;min-height:22px;gap:2px}.tl .z i{width:21px;height:19px}.tl em{font-style:normal;margin-left:auto;color:#7a5f5f}.tl em.ok{color:var(--fir)}.tl.bad{background:#ffe1dd}.tl.bad em{color:#b11f2b}
+.tvl{position:absolute;left:44px;right:44px;top:142px;bottom:14px;grid-template-columns:repeat(5,1fr);grid-auto-rows:minmax(0,1fr);gap:10px;max-height:680px}.tvl .tl{justify-content:center;padding:0 16px;border-top-width:12px;min-height:0;gap:0}.tvl .tl .a{font-size:26px}.tvl .tl b{font-size:33px;line-height:1.1}.tvl .tl .z{font-size:19px}
+#spec{position:fixed;inset:0;z-index:40;background:var(--night);display:flex;flex-direction:column}#spec iframe{flex:1;border:0;width:100%;pointer-events:none}#specB{height:66px;flex:none;background:#0b1c2e;color:#fff;display:flex;align-items:center;gap:11px;padding:0 20px}#specB .who{font-size:28px;display:flex;align-items:center;gap:11px;white-space:nowrap}#specB .who i{width:26px;height:26px;border-radius:50%;border:3px solid #fff}#specB .who b{font-weight:400;color:var(--gold)}
 /* TV */
 #tv{position:fixed;inset:0;background:var(--night);z-index:30;overflow:hidden}#tvS{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:0 0;color:#fff;overflow:hidden}
 #tvBg{position:absolute;inset:0}#tvBg svg{position:absolute;inset:0}#tvM{position:absolute;inset:0 0 70px}
@@ -38,6 +42,7 @@ canvas#cf{position:absolute;inset:0;pointer-events:none}
 <header><h1>산타 간식 포차</h1><div class="bans"></div><div id="open"></div></header>
 <nav></nav><main></main>
 <div id="tv" hidden><div id="tvS"><div id="tvBg"></div><canvas id="cf" width="800" height="450" style="width:1600px;height:900px"></canvas><div id="tvM"></div><div id="tvC"></div></div></div>
+<div id="spec" hidden><iframe title="학생 포차"></iframe><div id="specB"></div></div>
 <div id="ask" hidden></div>
 <script>
 //---------------------------------------------------------------------
@@ -2480,7 +2485,7 @@ class Game{
     const dayI=this.mode==='day'?DAYS.indexOf(D):0;
     let base=(18+4.5*n)*(this.mode==='final'?Math.max(.42,1-.035*(this.lv-1)):1-.035*dayI)*K.pat*UPS.stove.lv[this.up.stove|0];
     if(D&&D.storm)base*=.78;if(this.card==='crowd')base*=.85;if(this.card==='calm')base*=1.45;
-    this.cust[i]={kind,need,n,pat:base,max:base,mood:0,out:0,inn:.35,pay:0,gold:true,santa:kind==='santa'};
+    this.cid=(this.cid||0)+1;this.cust[i]={id:this.cid,kind,need,n,pat:base,max:base,mood:0,out:0,inn:.35,pay:0,gold:true,santa:kind==='santa'};
     this.emit('arrive',{i});return true;
   }
   tapGrill(i){
@@ -2722,7 +2727,7 @@ const unpause=v=>{if(v.paused){const d=NET.now()-v.paused;v.startAt+=d;v.endAt+=
 const pause=()=>seqTx(v=>{if(v.paused)unpause(v);else v.paused=NET.now();return v});
 const toggleOpen=()=>{const o=isOpen();return seqTx(v=>{if(o){v.open=false;if(!v.paused&&v.phase!=='lobby'&&v.phase!=='end')v.paused=NET.now()}else{v.open=true;v.openAt=NET.now();unpause(v)}return v})};
 function ask(t,yes,f){const a=$('#ask');a.innerHTML=`<div>${t}<div class="rowb"><button class="btn w" id="aN">취소</button><button class="btn" id="aY">${yes}</button></div></div>`;a.hidden=false;$('#aN').onclick=()=>a.hidden=true;$('#aY').onclick=()=>{a.hidden=true;f()};$('#aN').focus()}
-async function closeRoom(){closing=true;store.set('room',null);const N=NET.db;for(const k of['state','players','cfg','fest','snow','count'])await N.remove(k);location.href='teacher.html'+(DEMO?'?demo':'')}
+async function closeRoom(){closing=true;store.set('room',null);const N=NET.db;for(const k of['state','players','cfg','fest','snow','count','watch','view'])await N.remove(k);location.href='teacher.html'+(DEMO?'?demo':'')}
 let closing=false;
 async function reset(all){
   const g=(S.gid||1)+1,o={};if(!all)list().forEach(p=>o['p'+p.num]={num:p.num,name:p.name,group:p.group,color:p.color,dev:p.dev,on:p.on!==false,at:NET.now(),gid:g});
@@ -2734,11 +2739,11 @@ function head(){
   const k=[ROOM,isOpen(),online].join();if(k===hk)return;hk=k;
   $('.bans').innerHTML=`<span class="rm">방 번호 <b>${ROOM}</b></span>`;
   $('#open').innerHTML=`<b>${!online?'인터넷 연결 중':isOpen()?'학생이 할 수 있어요':'잠겨 있어요'}</b><button class="btn ${isOpen()?'':'g'}" id="oB">${isOpen()?'끄기':'켜기'}</button>`;$('#oB').onclick=toggleOpen;
-  $('nav').innerHTML=[['run','켜기·진행'],['set','게임 설정'],['rank','순위판']].map(([k,n])=>`<button data-t="${k}" class="${tab===k?'on':''}">${n}</button>`).join('');
+  $('nav').innerHTML=[['run','켜기·진행'],['set','게임 설정'],['look','포차 구경'],['rank','순위판']].map(([k,n])=>`<button data-t="${k}" class="${tab===k?'on':''}">${n}</button>`).join('');
   $$('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;hk='';mk2='';paint()})}
 function paint(){
   if(!ready)return;head();const L=list().sort((a,b)=>a.num-b.num);
-  const k=JSON.stringify([tab,S,CFG,isOpen(),tab==='run'?L.map(p=>[p.num,p.name,p.group,p.color,p.on]):tab==='rank'?L.map(p=>[p.num,p.name,p.tot,p.days,p.best]):0,timed()&&clock()>=S.endAt]);
+  const k=JSON.stringify([tab,S,CFG,isOpen(),tab==='run'?L.map(p=>[p.num,p.name,p.group,p.color,p.on]):tab==='rank'?L.map(p=>[p.num,p.name,p.tot,p.days,p.best]):tab==='look'?L.map(p=>[p.num,p.name,p.color,allTotal(p),p.lv&&[p.lv.c,p.lv.l,p.lv.o],stat(p,true)]):0,timed()&&clock()>=S.endAt]);
   if($('#ck'))$('#ck').textContent=timed()?mmss(left()):'';
   if(k===mk2)return;mk2=k;const M=$('main');
   if(tab==='run'){
@@ -2752,6 +2757,9 @@ function paint(){
     qrInto($('#qr'));if($('#nx'))$('#nx').onclick=()=>{const mid=(S.phase==='day'||S.phase==='final')&&clock()<S.endAt;mid?ask(`아직 ${mmss(left())} 남았어요. ${nextN()}?`,'끝내기',next):next()};$('#tvB').onclick=()=>tv(true);if($('#pz'))$('#pz').onclick=pause;
     $('#r1').onclick=()=>ask('모든 매출과 장비를 지우고 대기실로 돌아가요. 이름은 남아요.','지우기',()=>reset(false));$('#r2').onclick=()=>ask(`${ROOM}번 방을 닫을까요? 기록이 모두 지워지고 학생은 첫 화면으로 돌아가요.`,'방 닫기',closeRoom);
     $('#cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(stuURL());$('#cp').textContent='복사했어요'};
+  }else if(tab==='look'){
+    M.innerHTML=`<div class="rowb" style="margin-bottom:14px;align-items:center"><button class="btn g" id="lkF">1등 포차 중계하기</button><button class="btn w" id="lkT">TV에 한눈에 보기</button><span class="note">이름을 누르면 그 아이 포차를 크게 볼 수 있어요.</span></div><div class="look">${L.map(p=>tile(p,true)).join('')||'<span class="note">학생이 들어오면 보여요.</span>'}</div>`;
+    $('#lkF').onclick=()=>spec(0,true);$('#lkT').onclick=()=>{tvG=true;tv(true)};tiles(M)
   }else if(tab==='set'){
     const lk=S.phase!=='lobby',seg=(k,o,d)=>`<div class="seg">${o.map(([v,n])=>`<button data-k="${k}" data-v="${v}" class="${String(CFG[k])===String(v)?'on':''}" ${d?'disabled':''}>${n}</button>`).join('')}</div>`;
     const tot=CFG.days*(CFG.dayLen+5)+CFG.days*(CFG.shopLen)+CFG.finalLen+20;
@@ -2763,14 +2771,34 @@ function paint(){
     $('#tvB').onclick=()=>tv(true);$('#r1').onclick=()=>ask('모든 매출과 장비를 지우고 대기실로 돌아가요. 이름은 남아요.','지우기',()=>reset(false));
     $$('[data-x]').forEach(b=>b.onclick=()=>{const p=P['p'+b.dataset.x];ask(`${p.num}. ${esc(p.name)} 학생을 지울까요? 그 태블릿은 번호부터 다시 골라요.`,'삭제',()=>NET.db.remove('players/p'+p.num))})}
 }
+/* ---- 포차 구경 ---- */
+const active=()=>isOpen()&&!S.paused&&(S.phase==='day'||S.phase==='final')&&clock()>S.startAt+6000&&clock()<S.endAt;
+function stat(p,me){ // 상태 글자: 선생님 화면에만 자세히
+  if(p.on===false)return['나갔어요','x'];const v=p.lv;
+  if(!active())return[S.phase==='lobby'?'대기 중':S.phase==='shop'?'정비 중':'쉬는 중',''];
+  if(v&&v.o)return['하트 끝',''];if(!me)return['장사 중','ok'];
+  if(NET.now()-(p.at||0)>12000)return['화면을 벗어났어요','x'];
+  const q=v?NET.now()-Math.max(v.tap||0,S.startAt):0;if(q>20000)return['손을 안 대요','x'];return['장사 중','ok']}
+function tile(p,me){const v=p.lv||{},s=stat(p,me);return`<button class="tl ${me&&s[1]==='x'?'bad':''}" data-w="${p.num}" style="border-top-color:${esc(p.color)}"><span class="a">${p.num}. ${esc(p.name)}</span><b>${won(allTotal(p))}</b><span class="z">${v.l>=0&&S.phase==='final'?[0,1,2].map(i=>`<i>${ICON.heart(i<v.l)}</i>`).join(''):v.c>=2&&active()?`${v.c}콤보`:''}<em class="${s[1]}">${s[0]}</em></span></button>`}
+const tiles=r=>r.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>spec(+b.dataset.w));
+let W_={n:0,f:false,beat:0,sw:0},tvG=false;
+function spec(n,follow){W_.f=!!follow;if(follow)n=leader();if(!n)return;$('#spec').hidden=false;const f=$('#spec iframe');if(!f.src)f.src='index.html?view&c='+ROOM+(DEMO?'&demo':'');aim(n)}
+const leader=()=>{const R=ranked().filter(p=>p.on!==false&&!(p.lv&&p.lv.o));return(R[0]||ranked()[0]||{}).num||0};
+function aim(n){W_.n=n;W_.beat=W_.sw=Date.now();NET.db.set('watch',{n,at:NET.now()});$('#spec iframe').contentWindow.postMessage({santaView:n},'*');specBar()}
+function specBar(){const p=P['p'+W_.n],R=ranked(),i=R.findIndex(x=>x.num===W_.n);if(!p){return specOff()}const k=[W_.n,p.name,i,R[i]&&R[i].tot,W_.f].join();if(k===specBar.k)return;specBar.k=k;
+  $('#specB').innerHTML=`<span class="who"><i style="background:${esc(p.color)}"></i>${esc(p.name)}네 포차 <b>${i+1}등</b> ${won(R[i]?R[i].tot:0)}</span><span style="flex:1"></span><button class="btn s ${W_.f?'':'w'}" id="q1">1등 중계${W_.f?' 중':''}</button><button class="btn w s" id="q2">이전 친구</button><button class="btn w s" id="q3">다음 친구</button><button class="btn s" id="q4">닫기</button>`;
+  const go=d=>{const L=list().sort((a,b)=>a.num-b.num),j=L.findIndex(x=>x.num===W_.n);W_.f=false;aim(L[(j+d+L.length)%L.length].num)};$('#q1').onclick=()=>{W_.f=!W_.f;W_.f?aim(leader()):specBar()};$('#q2').onclick=()=>go(-1);$('#q3').onclick=()=>go(1);$('#q4').onclick=specOff}
+function specOff(){W_.n=0;W_.f=false;specBar.k='';$('#spec').hidden=true;const f=$('#spec iframe');f.remove();const g=document.createElement('iframe');g.title='학생 포차';$('#spec').prepend(g);NET.db.remove('watch');NET.db.remove('view')}
+addEventListener('message',e=>{if(e.data&&e.data.santaReady&&W_.n)$('#spec iframe').contentWindow.postMessage({santaView:W_.n},'*')});
+function specTick(){if(!W_.n)return;const n=Date.now();if(n-W_.beat>15000){W_.beat=n;NET.db.set('watch',{n:W_.n,at:NET.now()})}if(W_.f&&n-W_.sw>10000){const l=leader();W_.sw=n;if(l&&l!==W_.n)aim(l)}specBar()}
 const stars=p=>Object.values(p.stars||{}).reduce((a,b)=>a+(+b||0),0);
 function qrInto(e){const q=qrcode(0,'M');q.addData(stuURL());q.make();e.innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}
 /* ---- TV ---- */
 $('#tvBg').innerHTML=villageSVG('xMidYMax slice');$('#pw .c').innerHTML=charSVG('santa',0);
-function tv(on){tvOn=on;$('#tv').hidden=!on;tvK='';if(on){fitTV();const d=document.documentElement;d.requestFullscreen&&d.requestFullscreen().catch(()=>{})}else if(document.fullscreenElement)document.exitFullscreen();paintTV()}
+function tv(on){if(!on)tvG=false;tvOn=on;$('#tv').hidden=!on;tvK='';if(on){fitTV();const d=document.documentElement;d.requestFullscreen&&d.requestFullscreen().catch(()=>{})}else if(document.fullscreenElement)document.exitFullscreen();paintTV()}
 function fitTV(){const k=Math.min(innerWidth/1600,innerHeight/900);$('#tvS').style.transform=`scale(${k}) translate(-50%,-50%)`}
 addEventListener('resize',fitTV);
-let tvK='',ctK='';
+let tvK2='',tvK='',ctK='';
 const frame=(t)=>`<div class="th"><div class="t">${t}</div><div class="c" id="tvT"></div></div>`;
 function rankBox(){return`<div class="fb" style="left:44px;top:150px;width:1010px;height:650px;padding:26px 30px"><div id="rkL" style="position:relative;height:596px"></div></div><div class="fb" style="right:44px;top:150px;width:470px;height:650px;padding:26px 30px"><div style="display:flex;gap:14px;align-items:center;height:290px"><div id="trE" style="width:236px;height:290px;flex:none"></div><div style="flex:1;text-align:center"><div style="font-size:31px;line-height:1.15">우리 반<br>트리</div><div id="trN" style="font-size:62px;color:var(--red)"></div><div id="trT" style="font-size:22px;line-height:1.3;color:#7a5f5f"></div></div></div><div style="height:26px;border:4px solid var(--ol);border-radius:13px;background:#fff;overflow:hidden;margin:8px 0 12px"><i id="trB" style="display:block;height:100%;background:#2f8f63;width:0;transition:width .7s"></i></div><div id="gpL" style="display:grid;grid-template-columns:1fr;gap:0"></div></div>`}
 function fillRank(){
@@ -2783,10 +2811,11 @@ function fillRank(){
   $('#gpL').innerHTML=G.map((g,i)=>`<div class="gp" style="height:${Math.min(42,252/G.length)}px;font-size:${G.length>6?22:25}px"><span style="width:34px">${i+1}</span><span>${g.g}모둠</span><span class="v">${won(Math.round(g.a/100)*100)}</span></div>`).join('');
 }
 function paintTV(){
-  if(!tvOn||!ready)return;const L=list(),k=[S.phase,S.day,S.gid,S.seq,rev,S.phase==='lobby'?L.map(p=>p.num+p.name+p.color).join():'',S.phase==='shop'?L.map(p=>(p.days||{})['d'+S.day]).join():''].join('|');
-  const ck=[S.phase,S.day,isOpen(),!!S.paused,nextN(),mus.on,rev].join();
-  if(ck!==ctK){ctK=ck;$('#tvC').innerHTML=`<button class="btn s ${isOpen()?'':'g'}" id="t0">${isOpen()?'끄기':'켜기'}</button>${timed()&&isOpen()?`<button class="btn w s" id="t1">${S.paused?'이어서 하기':'잠깐 멈춤'}</button>`:''}<span class="sp"></span><button class="btn w s" id="t2">${mus.on?'캐럴 끄기':'캐럴 켜기'}</button><button class="btn w s" id="t3">나가기</button>${S.phase!=='end'?`<button class="btn s" id="t4" style="font-size:24px" ${isOpen()?'':'disabled'}>${nextN()}</button>`:rev<5?'<button class="btn s" id="t5" style="font-size:24px">다음 발표</button>':''}`;
-    $('#t0').onclick=toggleOpen;if($('#t1'))$('#t1').onclick=pause;$('#t2').onclick=()=>{music(!mus.on);ctK='';paintTV()};$('#t3').onclick=()=>tv(false);if($('#t4'))$('#t4').onclick=()=>{const mid=(S.phase==='day'||S.phase==='final')&&clock()<S.endAt;mid?ask(`아직 ${mmss(left())} 남았어요. ${nextN()}?`,'끝내기',next):next()};if($('#t5'))$('#t5').onclick=reveal}
+  if(!tvOn||!ready)return;const L=list(),k=[S.phase,S.day,S.gid,S.seq,rev,S.phase==='lobby'?L.map(p=>p.num+p.name+p.color).join():'',S.phase==='shop'?L.map(p=>(p.days||{})['d'+S.day]).join():'',tvG].join('|');
+  const ck=[S.phase,S.day,isOpen(),!!S.paused,nextN(),mus.on,rev,tvG,!!L.length].join();
+  if(ck!==ctK){ctK=ck;$('#tvC').innerHTML=`<button class="btn s ${isOpen()?'':'g'}" id="t0">${isOpen()?'끄기':'켜기'}</button>${timed()&&isOpen()?`<button class="btn w s" id="t1">${S.paused?'이어서 하기':'잠깐 멈춤'}</button>`:''}<span class="sp"></span>${L.length?`<button class="btn ${tvG?'g':'w'} s" id="t6">${tvG?'원래 화면':'한눈에 보기'}</button><button class="btn w s" id="t7">1등 중계</button>`:''}<button class="btn w s" id="t2">${mus.on?'캐럴 끄기':'캐럴 켜기'}</button><button class="btn w s" id="t3">나가기</button>${S.phase!=='end'?`<button class="btn s" id="t4" style="font-size:24px" ${isOpen()?'':'disabled'}>${nextN()}</button>`:rev<5?'<button class="btn s" id="t5" style="font-size:24px">다음 발표</button>':''}`;
+    $('#t0').onclick=toggleOpen;if($('#t6')){$('#t6').onclick=()=>{tvG=!tvG;paintTV()};$('#t7').onclick=()=>spec(0,true)}if($('#t1'))$('#t1').onclick=pause;$('#t2').onclick=()=>{music(!mus.on);ctK='';paintTV()};$('#t3').onclick=()=>tv(false);if($('#t4'))$('#t4').onclick=()=>{const mid=(S.phase==='day'||S.phase==='final')&&clock()<S.endAt;mid?ask(`아직 ${mmss(left())} 남았어요. ${nextN()}?`,'끝내기',next):next()};if($('#t5'))$('#t5').onclick=reveal}
+  if(tvG){const M=$('#tvM');if(k!==tvK){tvK=k;M.innerHTML=frame('<span style="color:#ffe07a">우리 반 포차</span> 한눈에 보기')+'<div class="look tvl"></div>';tvK2=''}const h=L.sort((a,b)=>a.num-b.num).map(p=>tile(p,false)).join('');if(h!==tvK2){tvK2=h;const g=M.querySelector('.look');g.innerHTML=h;tiles(g)}return}
   if(k!==tvK){tvK=k;const M=$('#tvM');
     if(S.phase==='lobby'){M.innerHTML=`<div class="big" style="position:absolute;left:0;right:0;top:40px;font-size:120px;line-height:1">산타 <span style="color:#ffe07a">간식 포차</span></div><div class="fb" style="left:90px;top:210px;width:460px;height:570px;padding:34px;text-align:center"><div id="tq" style="width:310px;height:310px;margin:0 auto 12px"></div><div style="font-size:27px;color:#7a5f5f">QR을 찍거나 방 번호를 넣어요</div><div style="font-size:104px;line-height:1.05;color:#c0232f;letter-spacing:.06em">${ROOM}</div></div><div class="fb" style="left:590px;top:210px;width:920px;height:570px;padding:30px 34px;overflow:hidden"><h2 style="font-size:36px;margin-bottom:14px">문 연 가게 ${L.length}곳</h2><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:9px;font-size:27px">${L.sort((a,b)=>a.num-b.num).map(p=>`<div style="border:4px solid var(--ol);border-top:16px solid ${esc(p.color)};border-radius:14px;background:#fff;text-align:center;padding:6px 2px;white-space:nowrap;overflow:hidden">${esc(p.name)}</div>`).join('')}</div></div>`;qrInto($('#tq'))}
     else if(S.phase==='day'){const D=dayDef(CFG,S.day);M.innerHTML=frame(`${S.day}일차 <span style="color:#ffe07a">${D.t}</span>`)+rankBox();fillRank()}
@@ -2814,7 +2843,7 @@ function music(on){mus.on=on;clearTimeout(mus.h);if(!on){if(mus.g)mus.g.gain.val
 /* ---- 저절로 넘기기 ---- */
 let cntOld=-1;
 function tick(){
-  if(!ready||closing)return;paint();if(tvOn){paintTV();const t=$('#tvT');if(t){const c=clock();t.textContent=S.phase==='end'||S.phase==='shop'&&!CFG.auto?'':S.startAt>c&&S.phase!=='shop'?'준비!':mmss(left())}}
+  if(!ready||closing)return;paint();specTick();if(tvOn){paintTV();const t=$('#tvT');if(t){const c=clock();t.textContent=S.phase==='end'||S.phase==='shop'&&!CFG.auto?'':S.startAt>c&&S.phase!=='shop'?'준비!':mmss(left())}}
   const n=list().length;if(n!==cntOld){cntOld=n;NET.db.set('count',n)}
   if(isOpen()&&!S.paused&&(S.phase==='day'||S.phase==='final')&&clock()>S.startAt+1500&&S.endAt-clock()>FEST*1000){const I=treeInfo(list(),CFG);if(I.s>FE.n&&NET.now()-FE.at>FEST*1000){FE={n:FE.n+1,at:NET.now()};NET.db.set('fest',FE);if(tvOn){sfx.chance();confetti(120)}}}
   if(!CFG.auto||!isOpen()||S.paused||busy||!timed())return;const o=NET.now()-S.endAt;if(o>=(S.phase==='day'?3500:S.phase==='final'?4500:0))next()}
@@ -2832,7 +2861,7 @@ async function make(){
     let s;try{s=await NET.db.get('state')}catch(e){return bad()}
     if(s&&Date.now()-(s.made||0)<2*HOURS12)continue;             // 다른 반이 쓰는 방이면 다른 번호로
     CFG=Object.assign({},CFG0,store.get('cfg')||{});const n=NET.now();
-    try{for(const k of['players','fest','snow','count'])await NET.db.remove(k);await NET.db.set('cfg',CFG);await NET.db.set('state',Object.assign({},STATE0,{open:true,openAt:n,made:n}))}catch(e){return bad()}
+    try{for(const k of['players','fest','snow','count','watch','view'])await NET.db.remove(k);await NET.db.set('cfg',CFG);await NET.db.set('state',Object.assign({},STATE0,{open:true,openAt:n,made:n}))}catch(e){return bad()}
     return start()}
   menu();say('다시 한번 눌러 주세요')}
 async function open_(c){ROOM=c;if(!await netOK())return;let s;try{s=await NET.db.get('state')}catch(e){return bad()}if(!s){store.set('room',null);menu();return say('그 방은 닫혔어요. 새로 만들어요')}start()}
