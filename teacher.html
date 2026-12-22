@@ -7,7 +7,7 @@
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}svg{display:block;width:100%;height:100%}[hidden]{display:none!important}h1,h2,h3{font-weight:400;margin:0}
 :focus-visible{outline:4px solid #2f73b0;outline-offset:2px}
 .btn{border:4px solid var(--ol);background:var(--red);color:#fff;border-radius:16px;font-size:24px;padding:10px 24px;box-shadow:0 5px 0 var(--ol)}.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ol)}.btn.g{background:var(--fir)}.btn.w{background:#fff;color:var(--ol)}.btn.s{font-size:18px;padding:5px 14px;border-width:3px;border-radius:12px;box-shadow:0 3px 0 var(--ol)}.btn:disabled{opacity:.45}
-header{background:var(--night);color:#fff;display:flex;align-items:center;gap:18px;padding:12px 24px;flex-wrap:wrap}header h1{font-size:30px}header .bans{display:flex;gap:6px}header .bans a{color:#fff;text-decoration:none;border:3px solid #4a6a86;border-radius:12px;padding:3px 13px}header .bans a.on{background:var(--gold);color:var(--ol);border-color:var(--gold)}
+header{background:var(--night);color:#fff;display:flex;align-items:center;gap:18px;padding:12px 24px;flex-wrap:wrap}header h1{font-size:30px}.rm{border:3px solid #4a6a86;border-radius:12px;padding:3px 14px;font-size:20px}.rm b{font-weight:400;font-size:26px;color:var(--gold);letter-spacing:.06em}header .bans{display:flex;gap:6px}header .bans a{color:#fff;text-decoration:none;border:3px solid #4a6a86;border-radius:12px;padding:3px 13px}header .bans a.on{background:var(--gold);color:var(--ol);border-color:var(--gold)}
 #open{margin-left:auto;display:flex;align-items:center;gap:12px}#open b{font-weight:400}
 nav{display:flex;gap:8px;padding:16px 24px 0}nav button{border:4px solid var(--ol);border-bottom:0;background:#b9d0dc;border-radius:16px 16px 0 0;padding:9px 24px;font-size:22px}nav button.on{background:var(--cream)}
 main{margin:0 24px 24px;background:var(--cream);border:4px solid var(--ol);border-radius:0 20px 20px 20px;padding:26px;min-height:480px}
@@ -2622,21 +2622,27 @@ const COLORS=[['빨강','#d8343f'],['초록','#1f7a5a'],['파랑','#2f73b0'],['�
 const FB={apiKey:"AIzaSyBGeoUHm3P6_SnodXkL4pPe0ELxBKow7WE",authDomain:"paperboom.firebaseapp.com",databaseURL:"https://paperboom-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"paperboom",storageBucket:"paperboom.firebasestorage.app",messagingSenderId:"128502426641",appId:"1:128502426641:web:433b6d35066051f076d5b0"};
 const ROOT='santa';
 const Q=new URLSearchParams(location.search),DEMO=Q.has('demo');
-const BAN=/^[1-5]$/.test(Q.get('ban')||'')?+Q.get('ban'):0;
+let ROOM=/^\d{4}$/.test(Q.get('c')||'')?Q.get('c'):'';   // 방 번호 4자리
 const PW='1234',HOURS12=12*3600e3;
 const CFG0={days:6,dayLen:120,shopLen:50,finalLen:480,groups:6,auto:true,sound:true,snow:true};
 const STATE0={open:false,openAt:0,paused:0,phase:'lobby',day:0,startAt:0,endAt:0,gid:1,seq:1};
 const loadJS=u=>new Promise((r,j)=>{const s=document.createElement('script');s.src=u;s.onload=r;s.onerror=()=>j(new Error('load'));document.head.appendChild(s)});
 const NET={off:0,now:()=>Date.now()+NET.off,db:null};
+const store={get:k=>{try{return JSON.parse(localStorage.getItem('santa-'+k)||'null')}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem('santa-'+k):localStorage.setItem('santa-'+k,JSON.stringify(v))}catch(e){}}};
+let FDB=null;
+/* 연결하고 ROOM 방을 열어요 */
 async function netInit(){
   if(DEMO){NET.db=demoDB();return}
+  if(FDB){NET.db=roomDB(FDB);return}
   const V='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
   await loadJS(V+'app-compat.js');await Promise.all([loadJS(V+'database-compat.js'),loadJS(V+'auth-compat.js')]);
   firebase.initializeApp(FB);await firebase.auth().signInAnonymously();
   const d=firebase.database();
   d.ref('.info/serverTimeOffset').on('value',s=>{NET.off=s.val()||0});
-  const base=ROOT+'/ban'+BAN;
-  NET.db={
+  FDB=d;NET.db=roomDB(d)}
+function roomDB(d){
+  const base=ROOT+'/r'+ROOM;
+  return{
     on:(p,cb,err)=>{const r=d.ref(base+'/'+p),f=r.on('value',s=>cb(s.val()),e=>err&&err(e));return()=>r.off('value',f)},
     get:p=>d.ref(base+'/'+p).get().then(s=>s.val()),
     set:(p,v)=>d.ref(base+'/'+p).set(v),
@@ -2649,7 +2655,7 @@ async function netInit(){
 }
 /* 시험 모드: 같은 브라우저의 다른 탭과 localStorage로 주고받아요 */
 function demoDB(){
-  const K='santa-demo-ban'+BAN,subs=[];
+  const K='santa-demo-r'+ROOM,subs=[];
   const read=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){return{}}};
   const at=(o,p)=>p.split('/').reduce((a,k)=>a==null?undefined:a[k],o);
   const put=(p,v)=>{const o=read(),ks=p.split('/');let a=o;ks.slice(0,-1).forEach(k=>{if(typeof a[k]!=='object'||!a[k])a[k]={};a=a[k]});const l=ks[ks.length-1];if(v==null)delete a[l];else a[l]=v;localStorage.setItem(K,JSON.stringify(o));fire()};
@@ -2716,15 +2722,17 @@ const unpause=v=>{if(v.paused){const d=NET.now()-v.paused;v.startAt+=d;v.endAt+=
 const pause=()=>seqTx(v=>{if(v.paused)unpause(v);else v.paused=NET.now();return v});
 const toggleOpen=()=>{const o=isOpen();return seqTx(v=>{if(o){v.open=false;if(!v.paused&&v.phase!=='lobby'&&v.phase!=='end')v.paused=NET.now()}else{v.open=true;v.openAt=NET.now();unpause(v)}return v})};
 function ask(t,yes,f){const a=$('#ask');a.innerHTML=`<div>${t}<div class="rowb"><button class="btn w" id="aN">취소</button><button class="btn" id="aY">${yes}</button></div></div>`;a.hidden=false;$('#aN').onclick=()=>a.hidden=true;$('#aY').onclick=()=>{a.hidden=true;f()};$('#aN').focus()}
+async function closeRoom(){closing=true;store.set('room',null);const N=NET.db;for(const k of['state','players','cfg','fest','snow','count'])await N.remove(k);location.href='teacher.html'+(DEMO?'?demo':'')}
+let closing=false;
 async function reset(all){
   const g=(S.gid||1)+1,o={};if(!all)list().forEach(p=>o['p'+p.num]={num:p.num,name:p.name,group:p.group,color:p.color,dev:p.dev,on:p.on!==false,at:NET.now(),gid:g});
-  await NET.db.set('state',Object.assign({},STATE0,{open:S.open,openAt:S.openAt||0,gid:g,seq:(S.seq||0)+1}));await NET.db.set('fest',null);await NET.db.set('snow',null);await NET.db.set('players',all||!Object.keys(o).length?null:o);rev=0}
+  await NET.db.set('state',Object.assign({},STATE0,{open:S.open,openAt:S.openAt||0,made:S.made||0,gid:g,seq:(S.seq||0)+1}));await NET.db.set('fest',null);await NET.db.set('snow',null);await NET.db.set('players',all||!Object.keys(o).length?null:o);rev=0}
 /* ---- 조종 화면 ---- */
-const stuURL=()=>new URL('./index.html?ban='+BAN+(DEMO?'&demo':''),location.href).href.replace('index.html','');
+const stuURL=()=>new URL('./index.html?c='+ROOM+(DEMO?'&demo':''),location.href).href.replace('index.html','');
 let hk='',mk2='';
 function head(){
-  const k=[BAN,isOpen(),online].join();if(k===hk)return;hk=k;
-  $('.bans').innerHTML=[1,2,3,4,5].map(i=>`<a class="${i===BAN?'on':''}" href="?ban=${i}${DEMO?'&demo':''}">${i}반</a>`).join('');
+  const k=[ROOM,isOpen(),online].join();if(k===hk)return;hk=k;
+  $('.bans').innerHTML=`<span class="rm">방 번호 <b>${ROOM}</b></span>`;
   $('#open').innerHTML=`<b>${!online?'인터넷 연결 중':isOpen()?'학생이 할 수 있어요':'잠겨 있어요'}</b><button class="btn ${isOpen()?'':'g'}" id="oB">${isOpen()?'끄기':'켜기'}</button>`;$('#oB').onclick=toggleOpen;
   $('nav').innerHTML=[['run','켜기·진행'],['set','게임 설정'],['rank','순위판']].map(([k,n])=>`<button data-t="${k}" class="${tab===k?'on':''}">${n}</button>`).join('');
   $$('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;hk='';mk2='';paint()})}
@@ -2738,18 +2746,18 @@ function paint(){
     M.innerHTML=`<div class="path">${ph.map((p,i)=>`<span class="${i===ci?'on':i<ci?'ok':''}">${p==='lobby'?'대기실':p==='final'?'결승':p==='end'?'시상식':p.slice(1)+'일차'}</span>`).join('')}</div><div class="two"><div><div class="now">${phaseN()}${S.paused?' (멈춤)':''}</div><div class="clk" id="ck">${timed()?mmss(left()):''}</div>
      <div class="stk">${S.phase!=='end'?`<button class="btn" id="nx" style="font-size:32px;padding:14px 34px" ${isOpen()?'':'disabled'}>${nextN()}</button>`:''}${isOpen()?'':'<div class="note">먼저 오른쪽 위에서 켜기를 눌러요</div>'}
      <div class="rowb"><button class="btn g" id="tvB">TV로 크게 보기</button>${timed()&&isOpen()?`<button class="btn w" id="pz">${S.paused?'이어서 하기':'잠깐 멈춤'}</button>`:''}</div>
-     <div class="rowb" style="margin-top:14px"><button class="btn w s" id="r1">기록 지우고 처음부터</button><button class="btn w s" id="r2">학생 모두 내보내기</button></div>
+     <div class="rowb" style="margin-top:14px"><button class="btn w s" id="r1">기록 지우고 처음부터</button><button class="btn w s" id="r2">방 닫기</button></div>
      <p class="note">${CFG.auto?'장사와 정비는 시간이 되면 저절로 넘어가요. 이 화면을 켜 두어야 해요.':'장사와 정비를 단추로 직접 넘겨요.'}</p></div></div>
-     <div><div class="qr"><div class="q" id="qr"></div><div>학생 주소<br><a href="${stuURL()}" target="_blank">${esc(stuURL())}</a><br><button class="btn w s" id="cp" style="margin-top:9px">주소 복사</button></div></div><h2 style="font-size:24px;margin-bottom:9px">들어온 학생 ${L.length}명</h2><div class="kids">${L.map(p=>`<div class="kid ${p.on===false?'off':''}" style="border-left-color:${esc(p.color)}">${p.num}. ${esc(p.name)}<small>${p.group}모둠${p.on===false?', 나감':''}</small></div>`).join('')||'<span class="note">아직 없어요. 학생이 주소로 들어오면 여기에 보여요.</span>'}</div></div></div>`;
+     <div><div class="qr"><div class="q" id="qr"></div><div><span style="font-size:21px">방 번호</span> <span style="font-size:52px;color:#c0232f;letter-spacing:.06em">${ROOM}</span><br><a href="${stuURL()}" target="_blank">${esc(stuURL())}</a><br><button class="btn w s" id="cp" style="margin-top:9px">주소 복사</button></div></div><h2 style="font-size:24px;margin-bottom:9px">들어온 학생 ${L.length}명</h2><div class="kids">${L.map(p=>`<div class="kid ${p.on===false?'off':''}" style="border-left-color:${esc(p.color)}">${p.num}. ${esc(p.name)}<small>${p.group}모둠${p.on===false?', 나감':''}</small></div>`).join('')||'<span class="note">아직 없어요. 학생이 주소로 들어오면 여기에 보여요.</span>'}</div></div></div>`;
     qrInto($('#qr'));if($('#nx'))$('#nx').onclick=()=>{const mid=(S.phase==='day'||S.phase==='final')&&clock()<S.endAt;mid?ask(`아직 ${mmss(left())} 남았어요. ${nextN()}?`,'끝내기',next):next()};$('#tvB').onclick=()=>tv(true);if($('#pz'))$('#pz').onclick=pause;
-    $('#r1').onclick=()=>ask('모든 매출과 장비를 지우고 대기실로 돌아가요. 이름은 남아요.','지우기',()=>reset(false));$('#r2').onclick=()=>ask('학생을 모두 내보내요. 태블릿마다 번호부터 다시 골라야 해요.','내보내기',()=>reset(true));
+    $('#r1').onclick=()=>ask('모든 매출과 장비를 지우고 대기실로 돌아가요. 이름은 남아요.','지우기',()=>reset(false));$('#r2').onclick=()=>ask(`${ROOM}번 방을 닫을까요? 기록이 모두 지워지고 학생은 첫 화면으로 돌아가요.`,'방 닫기',closeRoom);
     $('#cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(stuURL());$('#cp').textContent='복사했어요'};
   }else if(tab==='set'){
     const lk=S.phase!=='lobby',seg=(k,o,d)=>`<div class="seg">${o.map(([v,n])=>`<button data-k="${k}" data-v="${v}" class="${String(CFG[k])===String(v)?'on':''}" ${d?'disabled':''}>${n}</button>`).join('')}</div>`;
     const tot=CFG.days*(CFG.dayLen+5)+CFG.days*(CFG.shopLen)+CFG.finalLen+20;
     M.innerHTML=`<div class="set"><div>장사 날 수</div>${seg('days',[[3,'3일'],[4,'4일'],[5,'5일'],[6,'6일']],lk)}<div>하루 길이</div>${seg('dayLen',[[60,'1분'],[90,'1분 30초'],[120,'2분'],[150,'2분 30초'],[180,'3분']],lk)}<div>정비 시간</div>${seg('shopLen',[[30,'30초'],[40,'40초'],[50,'50초'],[70,'1분 10초']],lk)}<div>결승 시간</div>${seg('finalLen',[[180,'3분'],[300,'5분'],[480,'8분'],[600,'10분']],lk)}<div>모둠 수</div>${seg('groups',[4,5,6,7,8].map(n=>[n,n+'모둠']),lk)}<div>넘어가기</div>${seg('auto',[[true,'저절로'],[false,'단추로 직접']])}<div>학생 태블릿 소리</div>${seg('sound',[[true,'켜기'],[false,'모두 끄기']])}<div>눈뭉치 장난</div>${seg('snow',[[true,'켜기'],[false,'끄기']])}</div>
-     <p style="font-size:24px;margin:26px 0 6px">시작부터 결승까지 약 ${Math.round(tot/60)}분 걸려요.</p><p class="note">${lk?'날 수와 시간은 대기실에서만 바꿀 수 있어요. 바꾸려면 "기록 지우고 처음부터"를 먼저 눌러요.':'설정은 반마다 따로 저장돼요.'}</p>`;
-    $$('.seg button').forEach(b=>b.onclick=()=>{const v=b.dataset.v;CFG[b.dataset.k]=v==='true'?true:v==='false'?false:+v;NET.db.set('cfg',CFG);mk2='';paint()})
+     <p style="font-size:24px;margin:26px 0 6px">시작부터 결승까지 약 ${Math.round(tot/60)}분 걸려요.</p><p class="note">${lk?'날 수와 시간은 대기실에서만 바꿀 수 있어요. 바꾸려면 "기록 지우고 처음부터"를 먼저 눌러요.':'설정은 이 컴퓨터에 기억돼서 다음 방에도 그대로 쓰여요.'}</p>`;
+    $$('.seg button').forEach(b=>b.onclick=()=>{const v=b.dataset.v;CFG[b.dataset.k]=v==='true'?true:v==='false'?false:+v;NET.db.set('cfg',CFG);store.set('cfg',CFG);mk2='';paint()})
   }else{
     const R=ranked();M.innerHTML=`<div class="rowb" style="margin-bottom:16px"><button class="btn g" id="tvB">TV로 크게 보기</button><button class="btn w s" id="r1">기록 지우고 처음부터</button></div><table><tr><th>순위<th>학생<th>모둠<th class="r">장사 매출<th class="r">별<th class="r">결승 최고<th class="r">합계<th></tr>${R.map((p,i)=>`<tr><td>${i+1}<td>${p.num}. ${esc(p.name)}<td>${p.group}<td class="r">${won(dayTotal(p))}<td class="r">${stars(p)}<td class="r">${won(p.best)}<td class="r">${won(p.tot)}<td class="r"><button class="btn w s" data-x="${p.num}">삭제</button></tr>`).join('')}</table>${R.length?'':'<p class="note">학생이 들어오면 순위가 보여요.</p>'}`;
     $('#tvB').onclick=()=>tv(true);$('#r1').onclick=()=>ask('모든 매출과 장비를 지우고 대기실로 돌아가요. 이름은 남아요.','지우기',()=>reset(false));
@@ -2780,7 +2788,7 @@ function paintTV(){
   if(ck!==ctK){ctK=ck;$('#tvC').innerHTML=`<button class="btn s ${isOpen()?'':'g'}" id="t0">${isOpen()?'끄기':'켜기'}</button>${timed()&&isOpen()?`<button class="btn w s" id="t1">${S.paused?'이어서 하기':'잠깐 멈춤'}</button>`:''}<span class="sp"></span><button class="btn w s" id="t2">${mus.on?'캐럴 끄기':'캐럴 켜기'}</button><button class="btn w s" id="t3">나가기</button>${S.phase!=='end'?`<button class="btn s" id="t4" style="font-size:24px" ${isOpen()?'':'disabled'}>${nextN()}</button>`:rev<5?'<button class="btn s" id="t5" style="font-size:24px">다음 발표</button>':''}`;
     $('#t0').onclick=toggleOpen;if($('#t1'))$('#t1').onclick=pause;$('#t2').onclick=()=>{music(!mus.on);ctK='';paintTV()};$('#t3').onclick=()=>tv(false);if($('#t4'))$('#t4').onclick=()=>{const mid=(S.phase==='day'||S.phase==='final')&&clock()<S.endAt;mid?ask(`아직 ${mmss(left())} 남았어요. ${nextN()}?`,'끝내기',next):next()};if($('#t5'))$('#t5').onclick=reveal}
   if(k!==tvK){tvK=k;const M=$('#tvM');
-    if(S.phase==='lobby'){M.innerHTML=`<div class="big" style="position:absolute;left:0;right:0;top:40px;font-size:120px;line-height:1">산타 <span style="color:#ffe07a">간식 포차</span></div><div class="fb" style="left:90px;top:210px;width:460px;height:570px;padding:34px;text-align:center"><div id="tq" style="width:350px;height:350px;margin:0 auto 14px"></div><div style="font-size:34px">태블릿으로 찍고 들어와요</div><div style="font-size:21px;word-break:break-all;margin-top:8px;color:#7a5f5f">${esc(stuURL())}</div></div><div class="fb" style="left:590px;top:210px;width:920px;height:570px;padding:30px 34px;overflow:hidden"><h2 style="font-size:36px;margin-bottom:14px">문 연 가게 ${L.length}곳</h2><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:9px;font-size:27px">${L.sort((a,b)=>a.num-b.num).map(p=>`<div style="border:4px solid var(--ol);border-top:16px solid ${esc(p.color)};border-radius:14px;background:#fff;text-align:center;padding:6px 2px;white-space:nowrap;overflow:hidden">${esc(p.name)}</div>`).join('')}</div></div>`;qrInto($('#tq'))}
+    if(S.phase==='lobby'){M.innerHTML=`<div class="big" style="position:absolute;left:0;right:0;top:40px;font-size:120px;line-height:1">산타 <span style="color:#ffe07a">간식 포차</span></div><div class="fb" style="left:90px;top:210px;width:460px;height:570px;padding:34px;text-align:center"><div id="tq" style="width:310px;height:310px;margin:0 auto 12px"></div><div style="font-size:27px;color:#7a5f5f">QR을 찍거나 방 번호를 넣어요</div><div style="font-size:104px;line-height:1.05;color:#c0232f;letter-spacing:.06em">${ROOM}</div></div><div class="fb" style="left:590px;top:210px;width:920px;height:570px;padding:30px 34px;overflow:hidden"><h2 style="font-size:36px;margin-bottom:14px">문 연 가게 ${L.length}곳</h2><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:9px;font-size:27px">${L.sort((a,b)=>a.num-b.num).map(p=>`<div style="border:4px solid var(--ol);border-top:16px solid ${esc(p.color)};border-radius:14px;background:#fff;text-align:center;padding:6px 2px;white-space:nowrap;overflow:hidden">${esc(p.name)}</div>`).join('')}</div></div>`;qrInto($('#tq'))}
     else if(S.phase==='day'){const D=dayDef(CFG,S.day);M.innerHTML=frame(`${S.day}일차 <span style="color:#ffe07a">${D.t}</span>`)+rankBox();fillRank()}
     else if(S.phase==='final'){M.innerHTML=frame('결승 <span style="color:#ffe07a">하트 3개로 버텨요</span>')+rankBox();fillRank()}
     else if(S.phase==='shop'){const T=list().map(p=>({p,v:+(p.days||{})['d'+S.day]||0})).sort((a,b)=>b.v-a.v).slice(0,3).filter(x=>x.v),last=S.day>=CFG.days,D=last?null:dayDef(CFG,S.day+1);
@@ -2806,20 +2814,35 @@ function music(on){mus.on=on;clearTimeout(mus.h);if(!on){if(mus.g)mus.g.gain.val
 /* ---- 저절로 넘기기 ---- */
 let cntOld=-1;
 function tick(){
-  if(!ready)return;paint();if(tvOn){paintTV();const t=$('#tvT');if(t){const c=clock();t.textContent=S.phase==='end'||S.phase==='shop'&&!CFG.auto?'':S.startAt>c&&S.phase!=='shop'?'준비!':mmss(left())}}
+  if(!ready||closing)return;paint();if(tvOn){paintTV();const t=$('#tvT');if(t){const c=clock();t.textContent=S.phase==='end'||S.phase==='shop'&&!CFG.auto?'':S.startAt>c&&S.phase!=='shop'?'준비!':mmss(left())}}
   const n=list().length;if(n!==cntOld){cntOld=n;NET.db.set('count',n)}
   if(isOpen()&&!S.paused&&(S.phase==='day'||S.phase==='final')&&clock()>S.startAt+1500&&S.endAt-clock()>FEST*1000){const I=treeInfo(list(),CFG);if(I.s>FE.n&&NET.now()-FE.at>FEST*1000){FE={n:FE.n+1,at:NET.now()};NET.db.set('fest',FE);if(tvOn){sfx.chance();confetti(120)}}}
   if(!CFG.auto||!isOpen()||S.paused||busy||!timed())return;const o=NET.now()-S.endAt;if(o>=(S.phase==='day'?3500:S.phase==='final'?4500:0))next()}
-async function boot(){
-  $('#pw small').textContent='연결하는 중이에요';
-  try{await netInit()}catch(e){$('#pw small').textContent='연결하지 못했어요. 인터넷을 확인하고 새로고침해요';return}
-  const bad=()=>{$('#pw').hidden=false;$('#pw input').hidden=true;$('#pw small').innerHTML='Firebase 규칙에 santa 칸이 아직 없어요.<br>규칙을 추가하고 새로고침해요'};
+/* ---- 들어오기: 비밀번호 → 방 만들기 ---- */
+const say=t=>{const e=$('#pw small');if(e)e.innerHTML=t};
+function menu(){
+  const r=store.get('room'),ok=r&&Date.now()-r.at<HOURS12;
+  $('#pw').innerHTML=`<div class="c">${charSVG('santa',3)}</div><button class="btn" id="mk" style="font-size:36px;padding:16px 44px">방 만들기</button><div class="rowb" style="justify-content:center">${ok?`<button class="btn g" id="ct">${r.c}번 방 이어하기</button>`:''}<a class="btn w" style="text-decoration:none" href="howto.html" target="_blank">TV 규칙 설명</a><a class="btn w" style="text-decoration:none" href="index.html?teacher" target="_blank">혼자 미리 해 보기</a></div><small></small>`;
+  $('#mk').onclick=()=>{lockB();make()};if(ok)$('#ct').onclick=()=>{lockB();open_(r.c)}}
+const lockB=()=>$$('#pw button').forEach(b=>b.disabled=true);
+const bad=()=>{ready=false;$('#pw').hidden=false;say('Firebase 규칙에 santa 칸이 없어요. 규칙을 확인하고 새로고침해요')};
+const netOK=async()=>{say('연결하는 중이에요');try{await netInit();return true}catch(e){say('연결하지 못했어요. 인터넷을 확인하고 새로고침해요');return false}};
+async function make(){
+  for(let t=0;t<8;t++){ROOM=String(1000+Math.floor(Math.random()*9000));if(!await netOK())return;
+    let s;try{s=await NET.db.get('state')}catch(e){return bad()}
+    if(s&&Date.now()-(s.made||0)<2*HOURS12)continue;             // 다른 반이 쓰는 방이면 다른 번호로
+    CFG=Object.assign({},CFG0,store.get('cfg')||{});const n=NET.now();
+    try{for(const k of['players','fest','snow','count'])await NET.db.remove(k);await NET.db.set('cfg',CFG);await NET.db.set('state',Object.assign({},STATE0,{open:true,openAt:n,made:n}))}catch(e){return bad()}
+    return start()}
+  menu();say('다시 한번 눌러 주세요')}
+async function open_(c){ROOM=c;if(!await netOK())return;let s;try{s=await NET.db.get('state')}catch(e){return bad()}if(!s){store.set('room',null);menu();return say('그 방은 닫혔어요. 새로 만들어요')}start()}
+function start(){
+  store.set('room',{c:ROOM,at:Date.now()});history.replaceState(null,'','?c='+ROOM+(DEMO?'&demo':''));
   NET.db.conn(v=>{online=v});
   NET.db.on('cfg',v=>{CFG=Object.assign({},CFG0,v||{})},bad);NET.db.on('players',v=>{P=v||{}},bad);NET.db.on('fest',v=>{FE=v||{n:0,at:0}});
-  NET.db.on('state',v=>{const o=S.seq;S=Object.assign({},STATE0,v||{});if(!ready){ready=true;$('#pw').hidden=true;setInterval(tick,200)}if(o!==S.seq&&S.phase!=='end')rev=0;tick()},bad)}
-(()=>{const s='santa-t';const ok=()=>{try{sessionStorage.setItem(s,1)}catch(e){}$('#pw input').hidden=true;boot()};
-  if(!BAN){$('#pw').innerHTML='<div class="c">'+charSVG('santa',0)+'</div><div>몇 반 수업인가요?</div><div class="rowb">'+[1,2,3,4,5].map(i=>`<a class="btn" style="text-decoration:none" href="?ban=${i}${DEMO?'&demo':''}">${i}반</a>`).join('')+'</div>';return}
-  let had=false;try{had=sessionStorage.getItem(s)}catch(e){}if(had)return ok();
-  const i=$('#pw input');i.focus();i.oninput=()=>{if(i.value===PW)ok();else if(i.value.length>=4){$('#pw small').textContent='비밀번호가 달라요';i.value=''}else $('#pw small').textContent=''}})();
+  NET.db.on('state',v=>{if(!v){if(!closing&&ready)location.href='teacher.html'+(DEMO?'?demo':'');return}const o=S.seq;S=Object.assign({},STATE0,v);if(!ready){ready=true;$('#pw').hidden=true;setInterval(tick,200)}if(o!==S.seq&&S.phase!=='end')rev=0;tick()},bad)}
+(()=>{const ok=()=>{try{sessionStorage.setItem('santa-t',1)}catch(e){}if(ROOM){$('#pw input')&&($('#pw input').hidden=true);open_(ROOM)}else menu()};
+  let had=false;try{had=sessionStorage.getItem('santa-t')}catch(e){}if(had)return ok();
+  const i=$('#pw input');i.focus();i.oninput=()=>{if(i.value===PW)ok();else if(i.value.length>=4){say('비밀번호가 달라요');i.value=''}else say('')}})();
 
 </script></body></html>

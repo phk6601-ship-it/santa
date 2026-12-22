@@ -2,9 +2,10 @@
 
 6학년 교실용 간식 장사 타이쿤. 선생님이 켜야 학생이 할 수 있어요.
 
-- 학생: `/?ban=1` ~ `/?ban=5`
-- 선생님: `/teacher.html?ban=3`
-- 선생님 시연(기록 안 남음): `/?ban=3&teacher`
-- TV 규칙 설명: `/howto.html`
+주소 하나로 들어와요: https://phk6601-ship-it.github.io/santa/
+
+- 선생님: "선생님: 방 만들기" → 비밀번호 → 방 번호가 나와요
+- 학생: QR을 찍거나 방 번호 4자리를 넣어요
+- TV 규칙 설명: `howto.html`
 
 글꼴: Jua (SIL Open Font License, `jua-OFL.txt`)

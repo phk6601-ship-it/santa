@@ -87,6 +87,7 @@ button,input{font:inherit;color:inherit}svg{display:block;width:100%;height:100%
 .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.row label{font-size:23px;min-width:62px}
 .grp{display:flex;gap:7px}.cols{display:flex;gap:9px}.cols button{width:50px;height:50px;border-radius:50%;border:4px solid var(--ol)}.cols button.on{box-shadow:0 0 0 5px #fff7e6,0 0 0 9px var(--ol)}
 #nm{height:56px;width:230px;border:4px solid var(--ol);border-radius:16px;background:#fff;font-size:27px;padding:0 16px;user-select:text;-webkit-user-select:text}
+#rc{height:76px;width:240px;border:5px solid var(--ol);border-radius:20px;background:#fff;font-size:42px;text-align:center;letter-spacing:.12em;user-select:text;-webkit-user-select:text}#rc::placeholder{letter-spacing:0;font-size:32px;color:#b3a7a0}
 #msg{color:#b11f2b;font-size:21px;min-height:26px;text-align:center}
 #shop .wrap{display:flex;gap:26px}#shop .res{width:330px;text-align:center}#shop .res .big{font-size:50px;color:var(--red);line-height:1.1}.stars{display:flex;justify-content:center;gap:6px}.stars i{width:70px;height:68px}
 .fac{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}.fac div{background:#fdeccb;border-radius:12px;padding:6px 4px;font-size:17px}.fac b{display:block;font-weight:400;font-size:24px}
@@ -411,21 +412,27 @@ const COLORS=[['빨강','#d8343f'],['초록','#1f7a5a'],['파랑','#2f73b0'],['�
 const FB={apiKey:"AIzaSyBGeoUHm3P6_SnodXkL4pPe0ELxBKow7WE",authDomain:"paperboom.firebaseapp.com",databaseURL:"https://paperboom-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"paperboom",storageBucket:"paperboom.firebasestorage.app",messagingSenderId:"128502426641",appId:"1:128502426641:web:433b6d35066051f076d5b0"};
 const ROOT='santa';
 const Q=new URLSearchParams(location.search),DEMO=Q.has('demo');
-const BAN=/^[1-5]$/.test(Q.get('ban')||'')?+Q.get('ban'):0;
+let ROOM=/^\d{4}$/.test(Q.get('c')||'')?Q.get('c'):'';   // 방 번호 4자리
 const PW='1234',HOURS12=12*3600e3;
 const CFG0={days:6,dayLen:120,shopLen:50,finalLen:480,groups:6,auto:true,sound:true,snow:true};
 const STATE0={open:false,openAt:0,paused:0,phase:'lobby',day:0,startAt:0,endAt:0,gid:1,seq:1};
 const loadJS=u=>new Promise((r,j)=>{const s=document.createElement('script');s.src=u;s.onload=r;s.onerror=()=>j(new Error('load'));document.head.appendChild(s)});
 const NET={off:0,now:()=>Date.now()+NET.off,db:null};
+const store={get:k=>{try{return JSON.parse(localStorage.getItem('santa-'+k)||'null')}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem('santa-'+k):localStorage.setItem('santa-'+k,JSON.stringify(v))}catch(e){}}};
+let FDB=null;
+/* 연결하고 ROOM 방을 열어요 */
 async function netInit(){
   if(DEMO){NET.db=demoDB();return}
+  if(FDB){NET.db=roomDB(FDB);return}
   const V='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
   await loadJS(V+'app-compat.js');await Promise.all([loadJS(V+'database-compat.js'),loadJS(V+'auth-compat.js')]);
   firebase.initializeApp(FB);await firebase.auth().signInAnonymously();
   const d=firebase.database();
   d.ref('.info/serverTimeOffset').on('value',s=>{NET.off=s.val()||0});
-  const base=ROOT+'/ban'+BAN;
-  NET.db={
+  FDB=d;NET.db=roomDB(d)}
+function roomDB(d){
+  const base=ROOT+'/r'+ROOM;
+  return{
     on:(p,cb,err)=>{const r=d.ref(base+'/'+p),f=r.on('value',s=>cb(s.val()),e=>err&&err(e));return()=>r.off('value',f)},
     get:p=>d.ref(base+'/'+p).get().then(s=>s.val()),
     set:(p,v)=>d.ref(base+'/'+p).set(v),
@@ -438,7 +445,7 @@ async function netInit(){
 }
 /* 시험 모드: 같은 브라우저의 다른 탭과 localStorage로 주고받아요 */
 function demoDB(){
-  const K='santa-demo-ban'+BAN,subs=[];
+  const K='santa-demo-r'+ROOM,subs=[];
   const read=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){return{}}};
   const at=(o,p)=>p.split('/').reduce((a,k)=>a==null?undefined:a[k],o);
   const put=(p,v)=>{const o=read(),ks=p.split('/');let a=o;ks.slice(0,-1).forEach(k=>{if(typeof a[k]!=='object'||!a[k])a[k]={};a=a[k]});const l=ks[ks.length-1];if(v==null)delete a[l];else a[l]=v;localStorage.setItem(K,JSON.stringify(o));fire()};
@@ -490,7 +497,7 @@ function nextState(st,cfg,now){
   return n}
 
 /* ===== 학생 화면 ===== */
-const SOLO=Q.has('teacher'),MEK='santa-me-ban'+BAN+(DEMO?'-demo'+(Q.get('s')||''):'');
+const SOLO=Q.has('teacher'),MEK='santa-me-'+ROOM+(DEMO?'-demo'+(Q.get('s')||''):'');
 let S=Object.assign({},STATE0),CFG=Object.assign({},CFG0),me=null,online=SOLO,offAt=0,ready=false,run=null,prac=false,joinN=0,off=null;
 const DEV=(()=>{try{let d=localStorage.getItem(MEK+'-dev');if(!d){d=Math.random().toString(36).slice(2,12);localStorage.setItem(MEK+'-dev',d)}return d}catch(e){return Math.random().toString(36).slice(2,12)}})();
 const lsGet=()=>{try{return JSON.parse(localStorage.getItem(MEK)||'null')}catch(e){return null}},lsSet=v=>{try{v?localStorage.setItem(MEK,JSON.stringify(v)):localStorage.removeItem(MEK)}catch(e){}};
@@ -729,6 +736,7 @@ function enter(rec){
 let lastSn=0,festAt=0;
 /* ---- 잠금 ---- */
 function locked(){
+  if(home.on)return true;
   let t='',s='',k='snowman';
   if(!ready){t=lockMsg||'불러오는 중이에요'}
   else if(!online&&Date.now()-offAt>3500){t='인터넷 연결을 기다려요';s='연결되면 저절로 이어져요'}
@@ -773,11 +781,19 @@ function solo(){
   $('#sP').onclick=()=>{if(S.paused){const d=NET.now()-S.paused;S.startAt+=d;S.endAt+=d;S.paused=0}else S.paused=NET.now();$('#sP').textContent=S.paused?'이어서':'멈춤'}}
 function askPw(){lockMsg=' ';locked();$('#lock').innerHTML='<div style="font-size:34px">선생님 시연</div><input id="pw" type="password" inputmode="numeric" placeholder="비밀번호" style="height:60px;border:4px solid var(--ol);border-radius:16px;font-size:28px;text-align:center;color:var(--ol)"><small id="pm"></small>';
   $('#pw').oninput=()=>{if($('#pw').value===PW){$('#lock').innerHTML='<div class="c"></div><div id="lkT"></div><small id="lkS"></small>';locked.t='';solo()}else if($('#pw').value.length>=4){$('#pm').textContent='비밀번호가 달라요';$('#pw').value=''}}}
+/* ---- 첫 화면: 방 번호로 들어가기 ---- */
+const go=c=>{location.href='?c='+c+(DEMO?'&demo':'')+(Q.get('s')?'&s='+Q.get('s'):'')};
+function home(msg){
+  ready=false;home.on=true;const L=store.get('last'),old=L&&Date.now()-L.at<HOURS12?L.c:'';
+  form=null;pourOff();clearSnow();$('#login').innerHTML='';['#login','#shop','#over','#cd'].forEach(q=>$(q).hidden=true);$('#toast').classList.remove('on');$('#lock').hidden=true;$('#wait').hidden=false;
+  $('#wait').innerHTML=`<div class="in"><div class="title">산타 <span>간식 포차</span></div><div class="felt" style="text-align:center;min-width:560px"><div class="row" style="justify-content:center"><input id="rc" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="방 번호" aria-label="방 번호 4자리" value="${old}"><button class="btn" id="rg">들어가기</button></div><div id="msg" style="margin-top:12px">${esc(msg)}</div><div style="border-top:3px dashed #e0c08d;margin:10px 0 16px"></div><a class="btn w sm" style="text-decoration:none;display:inline-block" href="teacher.html${DEMO?'?demo':''}">선생님: 방 만들기</a></div></div>`;
+  const i=$('#rc'),f=()=>{const v=i.value.replace(/\D/g,'');if(v.length!==4){$('#msg').textContent='TV에 보이는 숫자 4개를 써요';return}sfx.tap();go(v)};
+  $('#rg').onclick=f;i.onkeydown=e=>{if(e.key==='Enter')f()}}
 /* ---- 시작 ---- */
 layout();
 (async()=>{
-  if(!BAN&&!SOLO){ready=false;lockMsg='몇 반인가요?';locked();const r=document.createElement('div');r.className='row';r.innerHTML=[1,2,3,4,5].map(i=>`<a class="btn" style="text-decoration:none" href="?ban=${i}${DEMO?'&demo':''}">${i}반</a>`).join('');$('#lock').appendChild(r);return}
-  requestAnimationFrame(loop);
+  if(!ROOM&&!SOLO)return home('');
+  if(SOLO||ROOM)requestAnimationFrame(loop);
   if(SOLO){askPw();return}
   try{await netInit()}catch(e){lockMsg='연결하지 못했어요';locked();$('#lkS').textContent='인터넷을 확인하고 새로고침해요';return}
   NET.db.conn(v=>{if(online&&!v)offAt=Date.now();online=v;if(v&&me)NET.db.update('players/p'+me.num,{on:true}).catch(()=>{})});offAt=Date.now();
@@ -785,8 +801,9 @@ layout();
   NET.db.on('cfg',v=>{CFG=Object.assign({},CFG0,v||{});sndSet()},bad);
   NET.db.on('fest',v=>{festAt=v&&v.at||0});
   NET.db.on('count',v=>{joinN=v||0});
-  NET.db.on('state',async v=>{S=Object.assign({},STATE0,v||{});if(!first)return;first=false;
-    const m=lsGet();let rec=null;if(m&&m.num)try{rec=await NET.db.get('players/p'+m.num)}catch(e){}
+  let had=false;
+  NET.db.on('state',async v=>{if(!v){store.set('last',null);if(had||!first){run=null;me=null;ready=false;if(off){off();off=null}}lsSet(null);if(!home.on)home(had?'선생님이 방을 닫았어요':ROOM+'번 방이 없어요. 번호를 다시 봐요');return}if(home.on){location.reload();return}had=true;S=Object.assign({},STATE0,v||{});if(!first)return;first=false;
+    store.set('last',{c:ROOM,at:Date.now()});const m=lsGet();let rec=null;if(m&&m.num)try{rec=await NET.db.get('players/p'+m.num)}catch(e){}
     ready=true;if(rec&&rec.dev===DEV)enter(rec);else login(null)},bad);
 })();
 
