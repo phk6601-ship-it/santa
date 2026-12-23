@@ -9,3 +9,4 @@
 - TV 규칙 설명: `howto.html`
 
 글꼴: Jua (SIL Open Font License, `jua-OFL.txt`)
+- 비법 레시피(3·6일차), 오늘의 라이벌, 특별 손님 도감 12명
