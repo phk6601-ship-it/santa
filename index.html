@@ -112,16 +112,28 @@ button,input{font:inherit;color:inherit}svg{display:block;width:100%;height:100%
 .ball{position:absolute;width:70px;height:70px;border-radius:50%;background:#f6fbfd;border:5px solid var(--ol);z-index:12;animation:ball .7s forwards;pointer-events:none}@keyframes ball{to{transform:translate(260px,-420px) scale(.35)}}
 .cft{position:absolute;width:13px;height:13px;border-radius:3px;z-index:19;pointer-events:none;animation:cft .7s forwards ease-out}@keyframes cft{to{transform:translate(var(--x),var(--y)) rotate(300deg);opacity:0}}
 .cards{display:flex;gap:18px;justify-content:center}.cards button{width:262px;background:#fff;border:5px solid var(--ol);border-radius:24px;padding:14px 14px 16px;box-shadow:0 7px 0 var(--ol);transition:transform .3s,opacity .3s;animation:deal .45s backwards cubic-bezier(.3,1.4,.5,1)}.cards button:nth-child(2){animation-delay:.12s}.cards button:nth-child(3){animation-delay:.24s}@keyframes deal{from{transform:translateY(160px) rotate(14deg);opacity:0}}.cards i{display:block;width:104px;height:104px;margin:0 auto 6px}.cards b{display:block;font-weight:400;font-size:29px;color:var(--red)}.cards span{display:block;font-size:20px;line-height:1.3;min-height:78px}.cards .pick{background:#ffeaa3;transform:scale(1.07)}.cards .drop{opacity:.25;transform:translateY(30px) scale(.92)}
+/* 산타의 밤 대축제 */
+#pty{position:absolute;left:14px;right:14px;top:76px;height:56px;z-index:8;display:flex;gap:9px;align-items:stretch}#pty>*{border:4px solid var(--ol);border-radius:16px}
+#ptA{background:var(--red);color:#fff;display:flex;align-items:center;gap:8px;padding:0 15px;font-size:24px;white-space:nowrap}#ptA small{font-size:19px;color:#ffe07a}
+#ptC{flex:1;background:#fff7e6;display:flex;align-items:center;justify-content:center;gap:9px;min-width:0;font-size:24px;white-space:nowrap;padding:0 10px}#ptC b{font-weight:400;color:var(--red);font-size:28px}#ptC em{font-style:normal;font-size:19px;color:#7a5f5f}
+#ptC .q{display:flex;align-items:center;gap:2px;background:#fdeccb;border-radius:11px;padding:0 10px 0 5px;height:42px;font-variant-numeric:tabular-nums}#ptC .q i{width:38px;height:38px}#ptC .q.ok{background:#bfe5c8;color:#1f6b52}
+#ptC .sf{width:46px;height:47px;flex:none}#ptC .sb{flex:1;height:32px;border:3px solid var(--ol);border-radius:16px;background:#fff;position:relative;overflow:hidden}#ptC .sb u{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#f7c843,#ef7a45);transition:width .5s}#ptC .sb span{position:absolute;inset:0;text-align:center;font-size:20px;line-height:26px}
+#ptB{background:#9fb2bd;color:#fff;font-size:25px;padding:0 22px;white-space:nowrap;cursor:pointer}#ptB.go{background:var(--fir);animation:glow .6s infinite alternate}#ptB:active{transform:scale(.95)}
+.pt #pty{top:134px;gap:6px}.pt #ptA{padding:0 9px;font-size:19px;flex-direction:column;gap:0;line-height:1.05;justify-content:center}.pt #ptA small{font-size:15px}.pt #ptC{gap:4px;padding:0 4px;font-size:20px}.pt #ptC em{display:none}.pt #ptC .q{font-size:18px;padding:0 6px 0 2px}.pt #ptC .q i{width:28px;height:30px}.pt #ptB{font-size:20px;padding:0 11px}
+#actB{position:absolute;left:0;right:0;top:calc(var(--sh)*.62);z-index:29;pointer-events:none;text-align:center;animation:act 2.9s both}#actB b{display:block;font-weight:400;font-size:84px;line-height:1.05;color:#ffe07a;-webkit-text-stroke:16px var(--ol);paint-order:stroke fill}#actB span{font-size:34px;color:#fff;-webkit-text-stroke:9px var(--ol);paint-order:stroke fill}.pt #actB b{font-size:66px}.pt #actB span{font-size:28px}@keyframes act{0%{transform:scale(.4);opacity:0}10%{transform:scale(1.08);opacity:1}16%{transform:none}86%{transform:none;opacity:1}100%{opacity:0;transform:translateY(-40px)}}
+.ff{position:absolute;width:56px;height:56px;z-index:21;pointer-events:none;animation:ff .65s both cubic-bezier(.4,0,.7,1)}@keyframes ff{0%{opacity:1}85%{opacity:1}100%{transform:translate(var(--x),var(--y)) scale(.5);opacity:0}}
+.free{grid-column:1/-1;display:flex;align-items:center;gap:14px;background:#fff3cf;border:4px dashed var(--ol);border-radius:18px;padding:6px 14px;font-size:17px;color:#7a5f5f;text-align:left}.free i{width:56px;height:52px;flex:none}.free b{display:block;font-weight:400;font-size:23px;color:var(--red)}
 /* 세로 화면 */
 .pt #hud{height:120px;flex-wrap:wrap;gap:6px 10px}.pt #aw{height:160px}.pt #hMoney{order:5;flex:1 1 100%}.pt #hDay{flex:1}.pt #toast{font-size:23px}
 .pt #stations{grid-template-columns:62fr 38fr;grid-template-rows:54fr 46fr}.pt #sHot{grid-column:1/3}
 .pt #trays{flex-wrap:nowrap;gap:7px}.pt #chance{width:120px;font-size:16px}.pt #chance .p{left:22px;right:22px}.pt .tray{padding:0 6px}.pt .tray .nm{font-size:17px;left:9px}.pt .tray .it{padding-right:10px}.pt .tray em{font-size:16px;padding:1px 4px}
 .pt #shop .wrap{flex-direction:column;gap:12px;align-items:center}.pt #shop .res{width:640px;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:0 16px}.pt .title{font-size:72px}.pt .nums{grid-template-columns:repeat(9,1fr)}.pt .cards button{width:206px}.pt .cards span{font-size:18px}
-@media (prefers-reduced-motion:reduce){.wk img,.whl div,.fw,.staff{animation:none}#chance.rdy{animation:none}}
+@media (prefers-reduced-motion:reduce){.wk img,.whl div,.fw,.staff{animation:none}#chance.rdy,#ptB.go{animation:none}}
 </style></head><body>
 <div id="stage">
   <div id="street"><div class="bg"></div><div id="ext"></div><canvas id="snow"></canvas><div id="fly" hidden></div><div id="crowd"></div><div id="custs"></div><button id="giftE" hidden aria-label="선물"></button><svg id="aw" preserveAspectRatio="none"></svg></div>
   <div id="hud"><div class="sign" id="hDay"></div><div class="sign" id="hTime"></div><div class="sign" id="hMoney"><div id="hBar"></div><b>0원</b><div id="hFest"></div><div id="hGoal"></div></div><div class="sign" id="hCombo"><b>0</b>콤보</div><button class="ib" id="mute" aria-label="소리">🔔</button></div>
+  <div id="pty" hidden><div id="ptA"></div><div id="ptC"></div><button id="ptB">보내기</button></div><div id="actB" hidden></div>
   <div id="counter"><button id="rac" hidden aria-label="너구리"><div class="c"></div><b></b></button><div id="trays"></div>
     <div id="stations"><section class="stn" id="sHot"><h3>호떡 철판</h3><div class="grid"></div></section><section class="stn" id="sOd"><h3>어묵 냄비</h3><div class="grid"></div></section>
     <section class="stn" id="sTt" hidden><h3>떡볶이</h3><div class="pv"></div><div class="pb"><i></i></div><div class="tg"></div></section><section class="stn" id="sCh"><h3>핫초코</h3><div class="grid" hidden></div><svg id="cup" viewBox="0 0 120 140"><defs><clipPath id="cc"><path d="M14 14H94L86 126Q85 132 78 132H30Q23 132 22 126Z"/></clipPath></defs><path d="M90 44Q118 42 115 68Q112 92 86 90" fill="none" stroke="#3b2530" stroke-width="14"/><path d="M90 44Q118 42 115 68Q112 92 86 90" fill="none" stroke="#cfe3ec" stroke-width="6"/><path d="M14 14H94L86 126Q85 132 78 132H30Q23 132 22 126Z" fill="#eaf4f7"/><g clip-path="url(#cc)"><rect class="liq" id="liq" x="0" y="14" width="110" height="118" fill="#7a4327" transform="translate(0 118)"/><rect id="band" x="0" width="110" fill="#f7c843" opacity=".6"/></g><path d="M14 14H94L86 126Q85 132 78 132H30Q23 132 22 126Z" fill="none" stroke="#3b2530" stroke-width="5" stroke-linejoin="round"/><path d="M26 28L32 112" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/></svg><div id="chLbl">꾹 눌러요</div></section></div></div>
@@ -172,6 +184,28 @@ const CURVE={int:[6.2,4.8,4.2,3.8,3.4,3,2.7,2.45,2.2,2],max:[2,3,3,3,3,3,4,4,4,4
 const DAYSET={3:[0,2,9],4:[0,1,2,9],5:[0,1,2,4,9],6:[0,1,2,3,4,9],8:[0,1,2,3,4,5,6,9],10:[0,1,2,3,4,5,6,7,8,9]};
 const mkDef=(days,d)=>{const T=THEME[(DAYSET[days]||DAYSET[6])[d-1]||0],i=d-1;
   return Object.assign({santa:0,rush:[],group:0},T,{menu:i>=3?MK:T.menu,note:(i===3?'떡볶이를 팔기 시작해요! ':'')+T.note,i,int:CURVE.int[i]/(T.market?1.25:1),max:CURVE.max[i],goal:CURVE.goal[i]*1000})};
+/* 산타의 밤 대축제(결승): 내 가게 그대로, 하트 없음. 1막 손님 폭주 → 2막 모둠 주문 → 3막 대왕 산타 */
+const PARTY={t:'산타의 밤 대축제',menu:MK,note:'내 가게 그대로! 대여 기계 두 대가 공짜예요.',rush:[],santa:.08,group:.25,i:9,int:1.7,max:3,goal:1e9,party:1};
+const ACTS=[0,.3,.65],ACTN=['손님 폭주','모둠 주문','대왕 산타'],BON=[30000,100000]; // 막이 시작하는 때, 이름, 보너스(모둠 주문·대왕 산타)
+const SHIPP=.4; // 한꺼번에 보내면 받는 값
+const actOf=f=>f>=ACTS[2]?3:f>=ACTS[1]?2:1;
+/* 모둠 주문 k번째: 한 사람 몫 × 모둠원 수. 갈수록 커져요 */
+const SANTAK=1; // 산타 배 크기: 1~2막 속도의 몇 배로 채워야 하나
+const ORD=[[5,3,3,3],[4,4,3,5],[6,3,5,4],[4,5,6,5]];
+const orderNeed=(k,n)=>ORD[k%4].map(v=>Math.max(1,Math.round(v*(1+.25*k))*Math.max(1,n)));
+/* 모둠 주문과 산타 배를 모아 세요. L: 우리 반 학생, F: 지난 값, f: 결승이 얼마나 지났나(0~1), len: 결승 길이(초) */
+function finStep(L,F,f,len,seq,now){
+  const pt=p=>p.pt&&p.pt.seq===seq?p.pt:{};
+  if(!F||F.seq!==seq){F={seq,n:{},o:{},s:null};L.forEach(p=>{if(p.on!==false)F.n['g'+p.group]=(F.n['g'+p.group]||0)+1})}
+  else F=JSON.parse(JSON.stringify(F));F.n=F.n||{};F.o=F.o||{};
+  const A=actOf(f);
+  if(f>=ACTS[1]&&f<ACTS[2]+4/len)[...new Set(L.map(p=>p.group))].forEach(g=>{const M=L.filter(p=>p.group===g),n=F.n['g'+g]||1;let k=0,h;
+    for(;k<40;k++){const need=orderNeed(k,n);h=need.map((_,i)=>M.reduce((a,p)=>a+((((pt(p).o||{})['k'+k])||[])[i]||0),0));if(!h.every((v,i)=>v>=need[i]))break}
+    const o=F.o['g'+g];if(!o||k>o.k||(k===o.k&&h.some((v,i)=>v>o.h[i])))F.o['g'+g]={k,h}});
+  if(A===3){const m=L.reduce((a,p)=>a+(pt(p).m||0),0),N=Object.values(F.n).reduce((a,b)=>a+b,0)||1;
+    if(!F.s)F.s={b:m,need:Math.max(N*8,Math.round(m/(ACTS[2]*len)*(1-ACTS[2])*len*SANTAK)),n:0,at:0};
+    F.s.n=Math.max(F.s.n,m-F.s.b);if(!F.s.at&&F.s.n>=F.s.need)F.s.at=now}
+  return F}
 const KINDS={
   bear:{n:'곰',more:1,pat:1.15,tip:1},bunny:{n:'토끼',more:0,pat:.72,tip:2.5},penguin:{n:'펭귄',more:0,pat:1,tip:1},
   deer:{n:'사슴',more:0,pat:1,tip:1},cat:{n:'고양이',more:0,pat:1,tip:1},snowman:{n:'눈사람',more:0,pat:1,tip:1},
@@ -219,7 +253,7 @@ class Game{
     this.seat=this.mode==='day'?upV(up,'ext'):this.mode==='final'?5:4;this.cust=Array.from({length:this.seat},()=>null);this.xl=this.mode==='day'?up.ext|0:0;this.big=this.xl>=3;this.barT=1;this.barL=Math.max(upLv(up,'bar'),(up.elf|0)>=3?1:0);
     this.mach=Array.from({length:upV(up,'mach')},()=>({s:0,v:0}));this.spawn=1;this.ri=0;this.rushT=0;
     if(this.def)while(this.ri<this.def.rush.length&&this.def.rush[this.ri]*this.len<this.t)this.ri++;
-    this.gauge=0;this.ch=0;this.elfT=1.5;
+    this.sold=0;this.gauge=0;this.ch=0;this.elfT=1.5;
     const C=this.card=this.mode==='day'?o.card||'':'';this.g1=C==='wide'?1.9:G1;this.cg0=C==='wide'?.7:CG0;this.cg1=C==='wide'?.97:CG1;this.nch=C==='sleigh'?6:NCH;
     this.fest=0;this.snow=!!o.snow;this.di=this.mode==='day'?this.def.i:9;
     this.gift=null;this.giftT=this.mode==='practice'?1e9:(C==='gift'?8:14)+this.rnd()*8;this.rac=null;this.racT=this.di<1||this.mode==='practice'?1e9:16+this.rnd()*10;
@@ -316,7 +350,7 @@ class Game{
     const n=Math.min(5,1+Math.floor(R()*mx)+K.more+(this.card==='rich'?1:0)),need={};
     for(let k=0;k<n;k++){const w=this.menu.map(m=>D&&D.storm&&m!=='hot'?1.7:1),W=w.reduce((a,b)=>a+b,0);let r=R()*W,j=0;while((r-=w[j])>0&&j<w.length-1)j++;let m=this.menu[j];const ks=Object.keys(need);if(ks.length>=3&&!need[m])m=ks[R()*3|0];need[m]=(need[m]||0)+1}
     const dayI=this.mode==='day'?D.i:0;
-    let base=(18+4.5*n)*(this.mode==='final'?Math.max(.42,1-.035*(this.lv-1)):1-.028*dayI)*K.pat*upV(this.up,'stove');
+    let base=(18+4.5*n)*(this.mode==='final'?Math.max(.42,1-.035*(this.lv-1)):D&&D.party?.95:1-.028*dayI)*K.pat*upV(this.up,'stove');
     if(D&&D.storm)base*=.78;if(this.card==='crowd')base*=.85;if(this.card==='calm')base*=1.45;
     this.cid=(this.cid||0)+1;this.cust[i]={id:this.cid,kind,need,n,pat:base,max:base,mood:0,out:0,inn:.35,pay:0,gold:true,santa:kind==='santa'};
     this.emit('arrive',{i});return true;
@@ -366,6 +400,7 @@ class Game{
         else{lack=lack||m;break}
         c.need[m]--;gave++}
       if(c.need[m]<=0)delete c.need[m];}
+    this.sold+=gave;
     if(!Object.keys(c.need).length){
       let pay=c.pay*(c.santa?2:1);const r=c.pat/c.max;pay+=r*c.n*200*KINDS[c.kind].tip*(this.card==='rich'?2:1)*(this.def&&this.def.cold?3:1)*(this.xl>=4?2:1);
       if(c.gold){this.st.combo++;this.st.best=Math.max(this.st.best,this.st.combo);if(this.st.combo>=2)pay*=1+Math.min(10,this.st.combo)*(this.card==='combo'?.08:.04)}
@@ -375,6 +410,10 @@ class Game{
     }else if(gave){c.pat=Math.min(c.max,c.pat+2.5);this.emit('part',{i,gave,lack})}
     else this.emit('lack',{i,m:lack,santa:c.santa,have:lack?this.tray[lack].n:0});
   }
+  /* 모둠 주문이나 산타에게 진열대 간식을 한꺼번에 보내요. lim: 간식마다 더 받을 수 있는 개수(없으면 모두) */
+  ship(lim){if(this.over)return null;const r=[0,0,0,0];let pay=0,n=0;
+    MK.forEach((m,i)=>{const T=this.tray[m];let l=lim?lim[i]:99;while(l>0&&(T.n||T.g)){if(T.n){T.n--;pay+=this.price(m)}else{T.g--;pay+=this.price(m)*1.3}l--;r[i]++;n++}});
+    if(!n)return null;pay=Math.round(pay*SHIPP/100)*100;this.earned+=pay;this.sold+=n;this.emit('ship',{r,pay,n});return r}
   tapRac(){const r=this.rac;if(!r||this.over)return;r.hp--;r.t=Math.max(r.t,.5);if(r.hp>0)this.emit('racHit',{m:r.m});else{this.earned+=3000;this.st.rac=(this.st.rac||0)+1;this.emit('racOut',{m:r.m});this.rac=null}}
   openGift(){const G=this.gift;if(!G||G.t<.1||this.over)return;this.gift=null;const P=[['coin',3],['bell',2],['magic',2],['full',2]];if(this.snow&&this.di>=2)P.push(['snow',4]);
     let r=this.rnd()*P.reduce((a,p)=>a+p[1],0),j=0;while((r-=P[j][1])>0&&j<P.length-1)j++;const it=P[j][0];let v=0;
@@ -472,6 +511,8 @@ const villageSVG=(par='xMidYMax slice')=>`<svg viewBox="0 0 1280 480" preserveAs
 const treeSVG=n=>{const B=[[150,92],[122,128],[176,134],[104,172],[148,166],[196,176],[84,222],[132,214],[178,222],[222,228],[66,274],[112,268],[160,276],[206,270],[240,282]],CL=['#d8343f','#f7c843','#5fb0dc','#dd5f8a','#fff'];
   const tier=(y,w,h)=>`<path d="M150 ${y}Q${150+w*.5} ${y+h*.62} ${150+w} ${y+h}Q150 ${y+h+18} ${150-w} ${y+h}Q${150-w*.5} ${y+h*.62} 150 ${y}Z" fill="${n>=5?'#2f8f63':'#1f6b52'}" stroke="${OL}" stroke-width="5" stroke-linejoin="round"/>`;
   return`<svg viewBox="0 0 300 350" aria-hidden="true"><rect x="132" y="288" width="36" height="44" fill="#8a5234" stroke="${OL}" stroke-width="5"/><path d="M96 330h108l-8 16h-92z" fill="#d8343f" stroke="${OL}" stroke-width="5" stroke-linejoin="round"/>${tier(170,122,122)}${tier(104,92,106)}${tier(48,64,88)}<path d="M96 178Q150 206 208 176M74 260Q150 296 230 262M122 118Q150 132 180 116" fill="none" stroke="#f7d774" stroke-width="4" opacity="${n?1:.25}" stroke-dasharray="3 7" stroke-linecap="round"/>${B.map((b,i)=>`<circle cx="${b[0]}" cy="${b[1]}" r="9.500" fill="${i<n*3?CL[i%5]:'#174f3d'}" stroke="${OL}" stroke-width="3.500"/>${i<n*3?`<circle cx="${b[0]-3}" cy="${b[1]-3}" r="2.500" fill="#fff"/>`:''}`).join('')}<g transform="translate(150 40)"><path d="M0 -36l9.500 21l23 2.500l-17 15.500l5 23l-20.500 -12l-20.500 12l5 -23l-17 -15.500l23 -2.500z" fill="${n>=5?'#ffe07a':'#7d95a5'}" stroke="${OL}" stroke-width="5" stroke-linejoin="round"/></g></svg>`};
+/* TV 대왕 산타: 배(.by)와 머리(.hd)를 CSS로 움직여요 */
+const bigSanta=m=>`<svg viewBox="0 0 760 650" aria-hidden="true"><ellipse cx="380" cy="622" rx="330" ry="24" fill="#a9c6da"/><g class="by"><path d="M170 590Q150 620 200 622H330Q350 600 330 570ZM590 590Q610 620 560 622H430Q410 600 430 570Z" fill="#46505e" stroke="${OL}" stroke-width="7" stroke-linejoin="round"/><ellipse cx="380" cy="400" rx="290" ry="205" fill="#d8343f" stroke="${OL}" stroke-width="8"/><path d="M380 196V604" stroke="#fff" stroke-width="34"/><path d="M363 196V604M397 196V604" stroke="${OL}" stroke-width="5"/><path d="M96 440Q380 520 664 440L660 478Q380 562 100 478Z" fill="#3b2530"/><rect x="334" y="466" width="92" height="66" rx="12" fill="#f7c843" stroke="${OL}" stroke-width="7"/><rect x="356" y="484" width="48" height="30" rx="5" fill="#3b2530"/><path d="M130 330Q180 240 270 214" fill="none" stroke="#ff8f8f" stroke-width="7" stroke-dasharray="16 13" stroke-linecap="round" opacity=".7"/></g><g class="hd"><svg x="205" y="0" width="350" height="360" viewBox="0 -4 200 206">${CHAR.santa(m)}</svg></g></svg>`;
 /* 가게 바깥: 넓힐수록 화려해져요 */
 const parasol=(x,y,c)=>`<g transform="translate(${x} ${y})"><path d="M0 -118V6" stroke="${OL}" stroke-width="10" stroke-linecap="round"/><path d="M0 -118V6" stroke="#d9b07c" stroke-width="5" stroke-linecap="round"/><path d="M-78 -86Q-60 -146 0 -148Q60 -146 78 -86Q58 -98 39 -86Q20 -98 0 -86Q-20 -98 -39 -86Q-58 -98 -78 -86Z" fill="${c}" stroke="${OL}" stroke-width="5" stroke-linejoin="round"/><path d="M-39 -86Q-34 -130 0 -148Q34 -130 39 -86Q20 -98 0 -86Q-20 -98 -39 -86Z" fill="#fff7e6" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/><ellipse cx="0" cy="-22" rx="56" ry="13" fill="#c98a55" stroke="${OL}" stroke-width="5"/><rect x="-26" y="-46" width="18" height="20" rx="4" fill="#d8343f" stroke="${OL}" stroke-width="3.500"/><circle cx="18" cy="-31" r="10" fill="#eda63a" stroke="${OL}" stroke-width="3.500"/><path d="M-70 -4h22v18h-22zM48 -4h22v18h-22z" fill="#1f6b52" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/></g>`;
 const wheelSVG=`<svg viewBox="-120 -120 240 240" aria-hidden="true"><circle r="96" fill="none" stroke="${OL}" stroke-width="13"/><circle r="96" fill="none" stroke="#f7c843" stroke-width="6"/><circle r="62" fill="none" stroke="#f7d774" stroke-width="3.500"/>${Array.from({length:8},(_,i)=>{const a=i*Math.PI/4,x=Math.cos(a)*96,y=Math.sin(a)*96;return`<path d="M0 0L${x} ${y}" stroke="${OL}" stroke-width="7"/><path d="M0 0L${x} ${y}" stroke="#fff7e6" stroke-width="3"/>`}).join('')}${Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;return`<circle cx="${Math.cos(a)*96}" cy="${Math.sin(a)*96}" r="17" fill="${['#d8343f','#2f73b0','#2f9f6b','#e39a1c'][i%4]}" stroke="${OL}" stroke-width="4"/><circle cx="${Math.cos(a)*96}" cy="${Math.sin(a)*96}" r="6.500" fill="#ffe9a8"/>`}).join('')}<circle r="14" fill="#d8343f" stroke="${OL}" stroke-width="5"/></svg>`;
@@ -499,7 +540,7 @@ const ROOT='santa';
 const Q=new URLSearchParams(location.search),DEMO=Q.has('demo');
 let ROOM=/^\d{4}$/.test(Q.get('c')||'')?Q.get('c'):'';   // 방 번호 4자리
 const PW='1234',HOURS12=12*3600e3;
-const CFG0={days:8,dayLen:120,shopLen:60,finalLen:480,groups:6,auto:true,sound:true,snow:true};
+const CFG0={days:8,dayLen:120,shopLen:60,finalLen:300,groups:6,auto:true,sound:true,snow:true};
 const STATE0={open:false,openAt:0,paused:0,phase:'lobby',day:0,startAt:0,endAt:0,gid:1,seq:1};
 const loadJS=u=>new Promise((r,j)=>{const s=document.createElement('script');s.src=u;s.onload=r;s.onerror=()=>j(new Error('load'));document.head.appendChild(s)});
 const NET={off:0,now:()=>Date.now()+NET.off,db:null};
@@ -542,6 +583,11 @@ function demoDB(){
     update:(p,v)=>later(()=>{const o=Object.assign({},at(read(),p)||{});for(const k in v){if(k.includes('/')){const ks=k.split('/');o[ks[0]]=Object.assign({},o[ks[0]],{[ks[1]]:v[k]})}else if(v[k]===null)delete o[k];else o[k]=v[k]}put(p,o)}),
     remove:p=>later(()=>put(p,null)),tx:(p,f)=>later(()=>{const r=f(at(read(),p)??null);if(r!==undefined)put(p,r)}),conn:cb=>cb(true),bye(){}};
 }
+/* 산타의 밤 결승: 요즘 하루 매출(마지막 3일 평균)의 몇 배를 벌었나 */
+const partyBase=(p,cfg)=>{const D=(p&&p.days)||{},v=[];let g=0,c=0;for(let d=cfg.days;d>0&&c<3;d--,c++){g+=mkDef(cfg.days,d).goal;if(+D['d'+d]>0)v.push(+D['d'+d])}
+  return Math.max(g/c*cfg.dayLen/120*.5,v.length?v.reduce((a,b)=>a+b)/v.length:0)};
+const mulOf=(p,cfg)=>(+(p&&p.best)||0)/partyBase(p,cfg);
+const mulT=x=>(x>=10?Math.round(x):Math.floor(x*10)/10)+'배';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const won=n=>Math.round(n||0).toLocaleString('ko-KR')+'원';
@@ -573,7 +619,7 @@ const treeInfo=(L,cfg)=>{const n=L.length,k=Array.from({length:cfg.days},(_,i)=>
 /* 진행 순서: 대기실 → 1일차 → 정비 → … → 결승 → 시상 */
 const dayDef=(cfg,d)=>mkDef(cfg.days,d);
 function nextState(st,cfg,now){
-  const n=Object.assign({},STATE0,st,{seq:(st.seq||0)+1,paused:0});
+  const n=Object.assign({},STATE0,st,{seq:(st.seq||0)+1,paused:0,fin:2});
   const day=d=>{n.phase='day';n.day=d;n.startAt=now+5000;n.endAt=n.startAt+cfg.dayLen*1000};
   if(st.phase==='lobby')day(1);
   else if(st.phase==='day'){n.phase='shop';n.startAt=now;n.endAt=now+cfg.shopLen*1000}
@@ -589,13 +635,49 @@ const lsGet=()=>{try{return JSON.parse(localStorage.getItem(MEK)||'null')}catch(
 const clock=()=>S.paused||NET.now();
 const expired=()=>S.open&&S.openAt&&NET.now()-S.openAt>HOURS12;
 const wallet=()=>dayTotal(me)-(me.spent||0);
-let W=1280,H=720,PT=false;
+let W=1280,H=720,PT=false,FIN=null;
+/* ---- 산타의 밤 대축제 (결승) ---- */
+const defOf=d=>d>CFG.days?PARTY:dayDef(CFG,d);
+const isPty=()=>!!(run&&run.party&&!prac);
+const finLen=()=>CFG.finalLen;
+const ptGet=()=>{if(!me.pt||me.pt.seq!==S.seq)me.pt={seq:S.seq,m:0,o:{},paid:0,sp:0};if(!me.pt.o)me.pt.o={};return me.pt};
+let pend=[];
+/* 우리 모둠 주문: 필요한 수와 지금까지 모인 수(방금 내가 보낸 것 포함) */
+function order(){const F=FIN;if(!F||(!VIEW&&F.seq!==S.seq))return null;const G='g'+me.group,o=(F.o||{})[G]||{k:0,h:[0,0,0,0]},need=orderNeed(o.k,(F.n||{})[G]||1),n=Date.now();pend=pend.filter(p=>n-p.t<2500&&p.k===o.k);
+  return{k:o.k,need,have:need.map((v,i)=>Math.min(v,((o.h||[])[i]||0)+pend.reduce((a,p)=>a+p.r[i],0)))}}
+function flyFood(r){const a=$('#stage').getBoundingClientRect(),k=a.width/W,t=$('#ptB').getBoundingClientRect(),X=(t.left+t.width/2-a.left)/k,Y=(t.top+t.height/2-a.top)/k;
+  MK.forEach((m,i)=>{const e=TE[m].el.getBoundingClientRect(),x=(e.left+e.width/2-a.left)/k,y=(e.top+e.height/2-a.top)/k;for(let j=0;j<Math.min(3,r[i]);j++){const d=document.createElement('i');d.className='ff';d.innerHTML=FOOD[m]({});d.style.cssText=`left:${x-28+j*16}px;top:${y-28}px;--x:${X-x-j*16}px;--y:${Y-y}px;animation-delay:${j*.07}s`;$('#stage').appendChild(d);setTimeout(()=>d.remove(),750+j*70)}})}
+function doShip(){
+  if(!isPty()||!can())return;const g=run.g,A=run.act,pt=ptGet();let r=null;
+  if(A===2){const o=order();if(!o)return tip('주문을 받는 중이에요');const lim=o.need.map((v,i)=>v-o.have[i]);if(lim.every(v=>v<=0))return tip('주문을 확인하는 중이에요');
+    r=g.ship(lim);if(!r){sfx.lack();return tip('모둠 주문에 필요한 간식이 진열대에 없어요')}
+    const q=pt.o['k'+o.k]=pt.o['k'+o.k]||[0,0,0,0];r.forEach((v,i)=>q[i]=(q[i]||0)+v);pend.push({k:o.k,r,t:Date.now()})}
+  else if(A===3){if(FIN&&FIN.s&&FIN.s.at)return;r=g.ship();if(!r){sfx.lack();return tip('진열대가 비었어요. 간식을 더 만들어요')}}
+  else return;
+  flyFood(r);run.soon=1;fx()}
+const ACTD=['손님이 쉬지 않고 몰려와요!','진열대 간식을 모둠에 보내 큰 주문을 채워요','다 함께 산타의 배를 가득 채워요!'];
+function banner(a,b){const e=$('#actB');e.innerHTML=`<b>${a}</b><span>${b}</span>`;e.hidden=true;void e.offsetWidth;e.hidden=false;clearTimeout(banner.h);banner.h=setTimeout(()=>e.hidden=true,2900)}
+function party(){ // 매 프레임: 막 바꾸기, 보너스, 위쪽 띠
+  const g=run.g,f=clampN(1-run.left/finLen(),0,1),A=actOf(f);
+  if(run.act!==A){const o=run.act;run.act=A;run.pk='';if(!VIEW&&!(o==null&&f>.02)&&$('#cd').hidden){banner(A+'막 '+ACTN[A-1],ACTD[A-1]);sfx.chance()}if(A===2)pend=[]}
+  const full=FIN&&(VIEW||FIN.seq===S.seq)&&FIN.s&&FIN.s.at&&A===3;
+  if(!VIEW){const pt=ptGet();pt.m=g.sold;
+    const o=FIN&&FIN.seq===S.seq&&(FIN.o||{})['g'+me.group];
+    if(o&&o.k>(pt.paid||0)){const n=o.k-(pt.paid||0);pt.paid=o.k;g.earned+=BON[0]*n;run.soon=1;sfx.end();confettiAt($('#pty'));banner('모둠 주문 완성!','보너스 '+won(BON[0]*n))}
+    if(full){g.fest=Math.max(1,run.left);if(!pt.sp){pt.sp=1;g.earned+=BON[1];run.soon=1;sfx.end();sfx.chance();confettiAt($('#pty'));confettiAt($('#hMoney'));banner('산타가 배불러요!',`보너스 ${won(BON[1])}, 끝까지 모든 값 두 배!`)}}}
+  const o=A===2?order():null,s=A===3&&FIN&&(VIEW||FIN.seq===S.seq)?FIN.s:null,nx=A<3?Math.ceil(run.left-(1-ACTS[A])*finLen()):0,got=o?o.need.map((v,i)=>[v,o.have[i]]):0,can2=A===2?!!o&&o.need.some((v,i)=>v>o.have[i]&&g.tray[MK[i]].n+g.tray[MK[i]].g>0):A===3&&!full&&MK.some(m=>g.tray[m].n+g.tray[m].g>0);
+  const k=[A,A===1?nx:0,JSON.stringify(got),o&&o.k,s&&s.n,s&&s.need,!!full].join();if(k!==run.pk){run.pk=k;
+    $('#ptA').innerHTML=`<small>${A}막</small>${ACTN[A-1]}`;
+    $('#ptC').innerHTML=A===1?`<span class="t">모둠 주문까지 <b>${mmss(nx)}</b></span>`:A===2?(o?`<em>${o.k+1}번째</em>`+o.need.map((v,i)=>`<span class="q ${o.have[i]>=v?'ok':''}"><i>${FOOD[MK[i]]({})}</i>${o.have[i]}/${v}</span>`).join(''):'<span class="t">주문을 받는 중이에요</span>')
+      :full?'<span class="t" style="color:#b11f2b">선물 파티! 모든 값이 두 배</span>':`<i class="sf">${charSVG('santa',0)}</i><div class="sb"><u style="width:${s?Math.min(100,s.n/s.need*100):0}%"></u><span>${s?`산타 배 ${Math.min(99,Math.floor(s.n/s.need*100))}%`:'산타가 오고 있어요'}</span></div>`;
+    $('#ptB').hidden=A===1||!!full;$('#ptB').textContent=A===2?'모둠에 보내기':'산타에게 보내기'}
+  if(run.pc!==can2){run.pc=can2;$('#ptB').classList.toggle('go',can2)}}
 /* ---- 화면 크기 ---- */
 function layout(){
   const vw=innerWidth,vh=innerHeight;PT=vh>vw*1.05;
   if(PT){W=800;H=clampN(800*vh/vw,980,1420)}else{W=1280;H=clampN(1280*vh/vw,610,900)}
   const k=Math.min(vw/W,vh/H),s=$('#stage');s.style.width=W+'px';s.style.height=H+'px';s.style.transform=`scale(${k}) translate(-50%,-50%)`;s.classList.toggle('pt',PT);
-  const sh=PT?Math.round(H*.365):Math.round(H*.48),top=PT?152:91;
+  const pty=!!(run&&run.party),sh=(PT?Math.round(H*.365):Math.round(H*.48))+(pty?(PT?24:H<680?34:18):0),top=(PT?152:91)+(pty?44:0);layout.pty=pty;s.classList.toggle('pty',pty);
   const ch=sh-top;layout.ch=ch;
   s.style.setProperty('--sh',sh+'px');s.style.setProperty('--W',W+'px');s.style.setProperty('--ch',ch+'px');
   // 천막
@@ -627,7 +709,7 @@ $('#sTt .pv').innerHTML=panSVG;const TT={v:$('#sTt'),sc:$('#sTt .sc'),ck:$('#sTt
 let GC=[],PC=[],MC=[];
 /* ---- 판 시작 ---- */
 function startRun(o){
-  const g=new Game(o);run={g,key:o.key,done:false,day:o.day||0,save:0,shown:0};
+  const g=new Game(o);run={g,key:o.key,party:!!(o.def&&o.def.party),base:o.base||0,act:null,done:false,day:o.day||0,save:0,shown:0};
   const bar=(a)=>`linear-gradient(90deg,#cbbfb0 0 ${a[0]}%,#9ad08c ${a[0]}% ${a[1]}%,#f7c843 ${a[1]}% ${a[2]}%,#ef7a45 ${a[2]}% 100%)`;
   const mk=(n,svg,bg,plus)=>Array.from({length:n},(_,i)=>`<button class="cell" data-i="${i}"><div class="plus">${plus}</div><div class="fd" hidden>${svg}</div><div class="br" style="background:${bg}" hidden><u></u></div><div class="tg" hidden></div></button>`).join('');
   $('#sHot .grid').innerHTML=mk(g.grill.length,hotteok(),bar([OKP/BURN*100,G0/BURN*100,g.g1/BURN*100]),'반죽<br>올리기');
@@ -643,6 +725,7 @@ function startRun(o){
   MK.forEach(m=>{TE[m].el.classList.toggle('lock',!g.has(m));TE[m].key=''});
   CE.forEach(e=>{e.c=null;e.el.classList.add('off')});
   seats(g.seat);setExt(o.ext!=null?o.ext:(me&&me.up&&me.up.ext)|0);crowd(g.mode==='day'?[2,3,4,5,6,8,9,10,11,13][g.def.i]+(g.def.market?3:0):g.mode==='final'?9:2);$('#stage').classList.toggle('cold',!!(g.def&&g.def.cold));$('#stage').classList.remove('dark');
+  $('#pty').hidden=!run.party;$('#actB').hidden=true;if(!!layout.pty!==run.party)layout();
   bandSet(g);['#fly','#giftE','#rac'].forEach(q=>$(q).hidden=true);clearSnow();run.rk='';fitCells();$('#stage').classList.remove('cht');hudAll();
 }
 const tip=(t,ms=1500)=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tip.h);if(ms)tip.h=setTimeout(()=>e.classList.remove('on'),ms)};
@@ -685,6 +768,7 @@ function fx(){const g=run.g;for(const e of g.ev)switch(e.k){
   case'racHit':sfx.hit();{const r=$('#rac');r.classList.remove('hit');void r.offsetWidth;r.classList.add('hit')}break;
   case'racOut':sfx.hit();sfx.buy();fly(TE[e.m].el,'너구리 쫓았다! +3,000원','g');break;
   case'racSteal':sfx.angry();fly(TE[e.m].el,`${MENU[e.m].n} ${e.n}개를 가져갔어요`,'b');break;
+  case'ship':sfx.flip();sfx.pay(3);fly($('#ptB'),`${e.n}개! +${won(e.pay)}`,'g s');break;
   case'toss':sfx.put();tip('하나를 치웠어요');break;
 }g.ev.length=0}
 const GT=['철판 빈칸을 눌러 반죽을 올려요','막대가 노란 칸에 오면 눌러서 뒤집어요','한 번 더! 노란 칸에서 눌러 꺼내요','어묵 냄비를 눌러 꼬치를 넣고, 익으면 꺼내요','컵을 꾹 누르고 있다가 노란 줄에서 손을 떼요','떡볶이 판을 누르고 손가락으로 빙글빙글 저어요','말풍선 간식이 모이면 손님을 눌러요','잘했어요! 황금 간식 12개를 만들면 썰매 찬스가 열려요'];
@@ -745,10 +829,11 @@ function draw(){
   // 위쪽 판
   const left=run.left,hk=[Math.ceil(left),g.earned,g.lives,g.lv,g.st.combo,g.gauge,g.ch>0?Math.ceil(g.ch*5):0,Math.ceil(g.fest)].join();
   if(hk!==run.hk){run.hk=hk;
-    const f=g.mode==='final';$('#hDay').innerHTML=f?`<div style="display:flex;gap:4px">${[0,1,2].map(i=>`<i style="width:31px;height:28px">${ICON.heart(i<g.lives)}</i>`).join('')}</div>`:g.mode==='practice'?'연습 끝내기':`<div style="line-height:1.02;text-align:center">${run.day}일차${g.card?`<div style="font-size:16px;color:#c0232f">${CARDS[g.card].n}</div>`:''}</div>`;$('#hMoney').classList.toggle('fest',g.fest>0);$('#hFest').textContent=g.fest>0?`반 축제! 값 두 배 ${Math.ceil(g.fest)}`:'';
+    const f=g.mode==='final';$('#hDay').innerHTML=f?`<div style="display:flex;gap:4px">${[0,1,2].map(i=>`<i style="width:31px;height:28px">${ICON.heart(i<g.lives)}</i>`).join('')}</div>`:g.mode==='practice'?'연습 끝내기':`<div style="line-height:1.02;text-align:center">${run.party?'결승':run.day+'일차'}${g.card?`<div style="font-size:16px;color:#c0232f">${CARDS[g.card].n}</div>`:''}</div>`;$('#hMoney').classList.toggle('fest',g.fest>0);$('#hFest').textContent=g.fest>0?`${run.party&&run.act===3&&g.fest>16?'선물 파티!':'반 축제!'} 값 두 배 ${Math.ceil(g.fest)}`:'';
     $('#hTime').textContent=g.mode==='practice'?'∞':mmss(left);$('#hTime').classList.toggle('low',left<=10&&g.mode!=='practice');
     $('#hMoney b').textContent=won(g.earned);
-    if(g.mode==='day'){const k=CFG.dayLen/120,G=run.def.goal*k*1.35,s=starsOf(run.def,g.earned,CFG.dayLen);$('#hBar').style.width=Math.min(100,g.earned/G*100)+'%';if(run.sk!==s){run.sk=s;$('#hGoal').innerHTML=[1,2,3].map(i=>`<i>${ICON.star(i<=s)}</i>`).join('');if(s)sfx.buy()}}
+    if(run.party){$('#hBar').style.width='0';const t=`<span style="font-size:23px;white-space:nowrap">평소의 <span style="color:var(--red);font-size:29px">${mulT(g.earned/(run.base||1))}</span></span>`;if(run.sk!==t){run.sk=t;$('#hGoal').innerHTML=t}}
+    else if(g.mode==='day'){const k=CFG.dayLen/120,G=run.def.goal*k*1.35,s=starsOf(run.def,g.earned,CFG.dayLen);$('#hBar').style.width=Math.min(100,g.earned/G*100)+'%';if(run.sk!==s){run.sk=s;$('#hGoal').innerHTML=[1,2,3].map(i=>`<i>${ICON.star(i<=s)}</i>`).join('');if(s)sfx.buy()}}
     else{$('#hBar').style.width='0';const t=f?`<span style="font-size:20px">최고 ${won(Math.max(me&&me.best||0,g.earned))}</span>`:'';if(run.sk!==t){run.sk=t;$('#hGoal').innerHTML=t}}
     const c=$('#hCombo');c.firstElementChild.textContent=g.st.combo;c.classList.toggle('on',g.st.combo>=2);
     const b=$('#chance'),on=g.ch>0;b.classList.toggle('rdy',g.gauge>=g.nch&&!on);b.querySelector('.f').style.transform=`scaleX(${on?g.ch/CHT:g.gauge/g.nch})`;b.querySelector('span').textContent=on?'달리는 중!':g.gauge>=g.nch?'눌러요!':`썰매 찬스 ${g.gauge}/${g.nch}`;
@@ -768,7 +853,7 @@ function pubView(now){ // 선생님이 내 포차를 보고 있을 때만 보내
   if(!on||now-pubT<700)return;pubT=now;const g=run&&run.g,r=v=>Math.round(v*100)/100;
   const s=vis('#lock')?'lock':form?'wait':vis('#shop')?($('#shop .cards')?'cards':'shop'):vis('#over')?(S.phase==='end'?'end':'over'):vis('#wait')?'wait':'play';
   const o={n:me.num,nm:me.name,co:me.color,s,b:me.best||0};
-  if(g)Object.assign(o,{m:g.mode,d:run.day,x:(me.up||{}).ext|0,tt:r(g.t),up:g.up,cd:g.card,l:r(run.left||0),e:g.earned,h:g.lives,lv:g.lv,c:g.st.combo,ga:g.gauge,ch:r(g.ch),f:r(g.fest),sn:vis('#snowL')?snWho:'',
+  if(g)Object.assign(o,{m:run.party?'party':g.mode,gr:me.group,ba:run.base,d:run.day,x:(me.up||{}).ext|0,tt:r(g.t),up:g.up,cd:g.card,l:r(run.left||0),e:g.earned,h:g.lives,lv:g.lv,c:g.st.combo,ga:g.gauge,ch:r(g.ch),f:r(g.fest),sn:vis('#snowL')?snWho:'',
     g:g.grill.map(c=>[c.s,r(c.p),c.q?1:0]),o:g.pot.map(c=>[c.s,r(c.p)]),mc:g.mach.map(c=>[c.s,r(c.v)]),k:[r(g.cup.v),g.cup.hold?1:0,r(Math.max(0,g.cup.cool))],t:MK.map(m=>[g.tray[m].n,g.tray[m].g]),rn:g.rent,pn:[g.pan.s,r(g.pan.m),r(g.pan.k),g.pan.bad?1:0],
     u:g.cust.map(c=>c?[c.id,c.kind,c.need,r(c.pat),r(c.max),c.mood,r(c.out),c.santa?1:0]:0),gi:g.gift?[g.gift.x,r(g.gift.t),g.gift.life]:0,ra:g.rac?[g.rac.m,g.rac.hp]:0});
   NET.db.set('view',{n:me.num,j:JSON.stringify(o)}).catch(()=>{})}
@@ -779,7 +864,7 @@ function applyView(v){
   if(!v||!v.j)return;let o;try{o=JSON.parse(v.j)}catch(e){return}if(vNum&&o.n!==vNum)return;$('#lock').hidden=true;
   $('#stage').style.setProperty('--aw',o.co||'#d8343f');
   if(o.g){const key=[o.n,o.m,o.d,JSON.stringify(o.up),o.cd,o.x,JSON.stringify(o.rn||{})].join('|'),fresh=!run||run.key!==key;
-    if(fresh){me={num:o.n,name:o.nm,color:o.co,up:o.up,best:o.b,days:{},card:{}};const def=o.m==='day'?dayDef(CFG,o.d):null;startRun({mode:o.m,def,len:o.m==='day'?CFG.dayLen:1e9,up:o.up,card:o.cd,rent:o.rn,key,day:o.d,ext:o.x|0});run.def=def}
+    if(fresh){me={group:o.gr||1,num:o.n,name:o.nm,color:o.co,up:o.up,best:o.b,days:{},card:{}};const def=o.m==='party'?PARTY:o.m==='day'?dayDef(CFG,o.d):null;startRun({mode:o.m==='party'?'day':o.m,base:o.ba,def,len:o.m==='day'?CFG.dayLen:1e9,up:o.up,card:o.cd,rent:o.rn,key,day:o.d,ext:o.x|0});run.def=def}
     const g=run.g,de=o.e-g.earned;me.best=o.b;run.left=o.l;g.t=o.tt||0;g.lives=o.h;g.lv=o.lv;g.st.combo=o.c;g.gauge=o.ga;g.ch=o.ch;g.fest=o.f;$('#stage').classList.toggle('cht',o.ch>0);
     o.g.forEach((c,i)=>{const x=g.grill[i];if(!x)return;if(x.s===1&&c[0]===2){GC[i].el.classList.remove('flipd');void GC[i].el.offsetWidth;GC[i].el.classList.add('flipd')}x.s=c[0];x.p=c[1];x.q=c[2]});
     o.o.forEach((c,i)=>{const x=g.pot[i];if(x){x.s=c[0];x.p=c[1]}});(o.mc||[]).forEach((c,i)=>{const x=g.mach[i];if(x){x.s=c[0];x.v=c[1]}});g.cup.v=o.k[0];g.cup.hold=!!o.k[1];g.cup.cool=o.k[2];
@@ -795,18 +880,18 @@ let run_vt='';
 function viewLoop(now){requestAnimationFrame(viewLoop);const dt=Math.min(.1,(now-lastT)/1000);lastT=now;snow(now,dt);if(!run)return;const g=run.g;
   if($('#over').hidden){const sp=g.ch>0?2:1,T=g.cookT(),O=g.odengT();g.grill.forEach(c=>{if(c.s===1||c.s===2)c.p=Math.min(2.08,c.p+dt/T*sp)});g.pot.forEach(c=>{if(c.s)c.p+=dt/O*sp});if(g.pan.s===1&&g.rent.tteok)g.pan.m=Math.min(.99,g.pan.m+dt/4.2);g.mach.forEach(c=>{if(c.s===1)c.v=Math.min(.86,c.v+dt/2.8*sp)});if(g.cup.hold)g.cup.v=Math.min(1,g.cup.v+dt/1.5);
     g.cust.forEach(c=>{if(c&&!c.out&&g.ch<=0)c.pat=Math.max(.1,c.pat-dt)});g.t+=dt;if(g.gift)g.gift.t+=dt;run.left=Math.max(0,run.left-dt);if(g.fest>0)g.fest-=dt;if(g.ch>0)g.ch=Math.max(.05,g.ch-dt)}
-  draw()}
+  if(run.party)party();draw()}
 async function viewBoot(){SND.on=false;document.body.style.pointerEvents='none';$('#mute').style.visibility='hidden';lockMsg='포차를 불러오는 중이에요';$('#lkT').textContent=lockMsg;
   addEventListener('message',e=>{if(e.data&&e.data.santaView!=null){vNum=+e.data.santaView;run=null;run_vt='';$('#over').hidden=true;$('#lock').hidden=false}});
   try{await netInit()}catch(e){return}
-  NET.db.on('cfg',v=>{CFG=Object.assign({},CFG0,v||{})});NET.db.on('view',applyView);requestAnimationFrame(viewLoop);if(parent!==window)parent.postMessage({santaReady:1},'*')}
+  NET.db.on('cfg',v=>{CFG=Object.assign({},CFG0,v||{})});NET.db.on('view',applyView);NET.db.on('fin',v=>{FIN=v});requestAnimationFrame(viewLoop);if(parent!==window)parent.postMessage({santaReady:1},'*')}
 /* ---- 저장 ---- */
-function save(extra){if(SOLO||!me||me.gid!==S.gid)return;NET.db.update('players/p'+me.num,Object.assign({days:me.days||{},stars:me.stars||{},up:me.up||{},spent:me.spent||0,best:me.best||0,card:me.card||{},rent:me.rent||{},gid:me.gid,at:NET.now(),on:true,lv:lvNow()},extra)).catch(()=>{})}
+function save(extra){if(SOLO||!me||me.gid!==S.gid)return;NET.db.update('players/p'+me.num,Object.assign({days:me.days||{},stars:me.stars||{},up:me.up||{},spent:me.spent||0,best:me.best||0,card:me.card||{},rent:me.rent||{},pt:me.pt||null,gid:me.gid,at:NET.now(),on:true,lv:lvNow()},extra)).catch(()=>{})}
 /* ---- 진행에 맞추기 ---- */
 let shopK='',waitK='',overK='';
-function finishDay(){if(!run||run.done||run.g.mode!=='day')return;run.done=true;run.g.holdCup(false);pourOff();run.g.ev.length=0;clearSnow();$('#stage').classList.remove('cht');
+function finishDay(){if(!run||run.done||run.party||run.g.mode!=='day')return;run.done=true;run.g.holdCup(false);pourOff();run.g.ev.length=0;clearSnow();$('#stage').classList.remove('cht');
   const k='d'+run.day;me.days=me.days||{};me.stars=me.stars||{};me.days[k]=run.g.earned;me.stars[k]=starsOf(run.def,run.g.earned,CFG.dayLen);run.st=run.g.st;sfx.end();save()}
-function endFinal(){if(!run||run.done||run.g.mode!=='final')return;run.done=true;pourOff();clearSnow();$('#stage').classList.remove('cht');me.best=Math.max(me.best||0,run.g.earned);save();sfx.end()}
+function endFinal(){if(!run||run.done||!(run.party||run.g.mode==='final'))return;run.done=true;if(run.party){run.g.holdCup(false);run.g.ev.length=0;me.best=run.g.earned;$('#actB').hidden=true}pourOff();clearSnow();$('#stage').classList.remove('cht');me.best=Math.max(me.best||0,run.g.earned);save();sfx.end()}
 function sync(){
   const c=clock(),ph=S.phase,left=(S.endAt-c)/1000,to=(S.startAt-c)/1000,key=S.gid+'-'+S.seq;
   const inDay=ph==='day'&&left>0,inFin=ph==='final'&&left>0;
@@ -814,10 +899,12 @@ function sync(){
   if(inDay&&(!run||run.key!==key)){const def=dayDef(CFG,S.day),k='d'+S.day;if(S.day>1&&!(me.card||{})[k]){me.card=Object.assign({},me.card,{[k]:cardsOf(S.day)[0]});setTimeout(()=>tip(`산타가 「${CARDS[me.card[k]].n}」 카드를 골라 줬어요`,3000),300)}
     startRun({mode:'day',def,rent:rentOn((me.rent||{})[k]),snow:CFG.snow!==false,card:(me.card||{})[k]||'',len:CFG.dayLen,up:me.up||{},key,day:S.day,earned:(me.days||{})[k]||0,t:Math.max(0,CFG.dayLen-left)});run.def=def;run.left=CFG.dayLen}
   if(!inDay)finishDay();
+  if(inFin&&S.fin===2&&(!run||run.key!==key)){const k='d'+(CFG.days+1);if(!(me.card||{})[k])me.card=Object.assign({},me.card,{[k]:cardsOf(CFG.days+1)[0]});
+    const re=me.pt&&me.pt.seq===S.seq,pt=ptGet();startRun({mode:'day',def:PARTY,base:partyBase(me,CFG),rent:{hot:1,tteok:1},snow:CFG.snow!==false,card:me.card[k],len:CFG.finalLen,up:me.up||{},key,day:CFG.days+1,earned:re?me.best||0:0,t:Math.max(0,CFG.finalLen-left)});run.def=PARTY;run.left=left;run.g.sold=pt.m||0;pend=[]}
   if(inFin&&(!run||run.key!==key)){startRun({mode:'final',key,len:CFG.finalLen,snow:CFG.snow!==false});run.left=left}
   if(!inFin)endFinal();
   // 카운트다운
-  const cd=(inDay||inFin)&&to>0;$('#cd').hidden=!cd;if(cd){const n=Math.ceil(to);if(sync.n!==n+key){sync.n=n+key;$('#cd b').textContent=n<=3?n:'';$('#cd span').innerHTML=inFin?'결승! 하트 3개로 끝까지 버텨요<br>모두 똑같은 장비로 시작해요':`${S.day}일차 ${esc(run.def.t)}<br>${esc(run.def.note)}`;if(n<=3)sfx.count()}}
+  const cd=(inDay||inFin)&&to>0;$('#cd').hidden=!cd;if(cd){const n=Math.ceil(to);if(sync.n!==n+key){sync.n=n+key;$('#cd b').textContent=n<=3?n:'';$('#cd span').innerHTML=inFin&&S.fin===2?'결승! 산타의 밤 대축제<br>내 가게 그대로, 하트도 없어요. 끝까지 신나게!':inFin?'결승! 하트 3개로 끝까지 버텨요<br>모두 똑같은 장비로 시작해요':`${S.day}일차 ${esc(run.def.t)}<br>${esc(run.def.note)}`;if(n<=3)sfx.count()}}
   else if(sync.n&&String(sync.n).startsWith('1'+key)){sync.n='';sfx.go()}
   // 정비
   const shop=ph==='shop'||(ph==='day'&&left<=0);$('#shop').hidden=!shop;if(shop)drawShop(left);else shopK='';
@@ -827,20 +914,20 @@ function sync(){
   return{play:(inDay||inFin)&&to<=0,left:Math.min(left,ph==='day'?CFG.dayLen:CFG.finalLen)};
 }
 const rentOn=o=>{const r={};for(const k in o||{})if(o[k])r[k]=1;return r};
-const cardsOf=d=>drawCards([S.gid,me.num,d].join('/'),dayDef(CFG,d).menu);
+const cardsOf=d=>drawCards([S.gid,me.num,d].join('/'),defOf(d).menu);
 function drawShop(left){
-  const last=S.day>=CFG.days,w=wallet(),k='d'+S.day,e=(me.days||{})[k]||0,s=(me.stars||{})[k]||0,x=run&&run.st;
-  const tl=S.phase==='shop'&&CFG.auto?`${Math.max(0,Math.ceil(left))}초 뒤 ${last?'결승':'다음 날'}`:'선생님이 곧 열어요';
+  const eve=S.day>=CFG.days&&S.fin===2,last=S.day>=CFG.days&&!eve,w=wallet(),k='d'+S.day,e=(me.days||{})[k]||0,s=(me.stars||{})[k]||0,x=run&&run.st;
+  const tl=S.phase==='shop'&&CFG.auto?`${Math.max(0,Math.ceil(left))}초 뒤 ${last||eve?'결승':'다음 날'}`:'선생님이 곧 열어요';
   const key=[S.seq,w,JSON.stringify(me.up),!!x,JSON.stringify(me.card||{}),JSON.stringify(me.rent||{})].join();const t=$('#shT');if(t)t.textContent=tl;if(key===shopK)return;shopK=key;
-  const nx=last?null:dayDef(CFG,S.day+1),nk='d'+(S.day+1),nc=last?'':(me.card||{})[nk];
+  const nx=last?null:defOf(S.day+1),nk='d'+(S.day+1),nc=last?'':(me.card||{})[nk];
   if(!last&&!nc){const o=cardsOf(S.day+1);
-    $('#shop').innerHTML=`<div class="felt" style="text-align:center"><div style="display:flex;justify-content:center;align-items:center;gap:18px;font-size:30px"><span>${S.day}일차 매출 <span style="color:var(--red);font-size:38px">${won(e)}</span></span><span style="display:flex;gap:3px">${[1,2,3].map(i=>`<i style="width:42px;height:40px">${ICON.star(i<=s)}</i>`).join('')}</span><span id="shT" style="font-size:22px">${tl}</span></div><h2 style="font-size:36px;margin:8px 0 14px">내일 쓸 산타 카드를 한 장 골라요</h2><div class="cards">${o.map(c=>`<button data-c="${c}"><i>${iconOf(CARDS[c].i)}</i><b>${CARDS[c].n}</b><span>${CARDS[c].d}</span></button>`).join('')}</div><div class="news"><b>내일은 ${esc(nx.t)}</b> ${esc(nx.note)}</div></div>`;
-    $$('#shop .cards button').forEach(b=>b.onclick=()=>{if(b.p)return;$$('#shop .cards button').forEach(x=>{x.p=1;x.classList.add(x===b?'pick':'drop')});sfx.gold();setTimeout(()=>{if(S.phase==='day'&&S.day>=+nk.slice(1)&&(me.card||{})[nk])return;me.card=Object.assign({},me.card,{[nk]:b.dataset.c});save();shopK='';sync()},650)});return}
+    $('#shop').innerHTML=`<div class="felt" style="text-align:center"><div style="display:flex;justify-content:center;align-items:center;gap:18px;font-size:30px"><span>${S.day}일차 매출 <span style="color:var(--red);font-size:38px">${won(e)}</span></span><span style="display:flex;gap:3px">${[1,2,3].map(i=>`<i style="width:42px;height:40px">${ICON.star(i<=s)}</i>`).join('')}</span><span id="shT" style="font-size:22px">${tl}</span></div><h2 style="font-size:36px;margin:8px 0 14px">${eve?'결승에 쓸':'내일 쓸'} 산타 카드를 한 장 골라요</h2><div class="cards">${o.map(c=>`<button data-c="${c}"><i>${iconOf(CARDS[c].i)}</i><b>${CARDS[c].n}</b><span>${CARDS[c].d}</span></button>`).join('')}</div><div class="news"><b>${eve?'다음은 결승,':'내일은'} ${esc(nx.t)}</b> ${esc(nx.note)}</div></div>`;
+    $$('#shop .cards button').forEach(b=>b.onclick=()=>{if(b.p)return;$$('#shop .cards button').forEach(x=>{x.p=1;x.classList.add(x===b?'pick':'drop')});sfx.gold();setTimeout(()=>{if((S.phase==='final'||S.phase==='day'&&S.day>=+nk.slice(1))&&(me.card||{})[nk])return;me.card=Object.assign({},me.card,{[nk]:b.dataset.c});save();shopK='';sync()},650)});return}
   $('#shop').innerHTML=`<div class="felt"><div class="wrap"><div class="res"><div><h2 style="font-size:28px">${S.day}일차 장사 끝</h2><div class="big">${won(e)}</div><div class="stars">${[1,2,3].map(i=>`<i>${ICON.star(i<=s)}</i>`).join('')}</div></div>
    <div>${x?`<div class="fac"><div>받은 손님<b>${x.served}명</b></div><div>황금 간식<b>${x.gold}개</b></div><div>최고 콤보<b>${x.best}</b></div><div>놓친 손님<b>${x.angry}명</b></div></div>`:''}</div></div>
    <div class="buy"><div class="wal"><span>${last?'장사 총매출 <b>'+won(dayTotal(me))+'</b>':'가게 돈 <b>'+won(w)+'</b>'}</span><span id="shT" style="font-size:22px">${tl}</span></div>
    ${last?`<div class="news" style="font-size:25px;padding:26px"><b>마지막은 결승이에요</b><br>모두 똑같은 장비, 하트 3개로 시작해요.<br>손님을 3번 놓치면 끝! 시간이 남으면 다시 도전할 수 있어요.<br>가장 높은 기록 하나가 총매출에 더해져요.</div>`:
-   `<div class="ups">${Object.entries(UPS).map(([u,U])=>{const l=(me.up||{})[u]|0,m=l>=maxLv(u),c=m?0:U.cost[l];const lk=U.need&&!nx.menu.includes(U.need);return`<button class="up${u==='ext'?' wide':u==='mach'?' mid':''}${m?' max':w<c||lk?' no':''}" data-u="${u}"><i>${u==='elf'?charSVG('elf',0):u==='bar'?charSVG('kid',0):ICON[u]}</i><div><b>${U.n}</b>${m?'최고 단계예요':lk?(MENU[U.need].n+'를 팔기 시작하면 살 수 있어요'):U.d[l]}</div><span class="c">${m?'완료':(c/10000)+'만원'}</span></button>`}).join('')}<div class="rents">${Object.entries(RENT).map(([q,U])=>{const lk=U.need&&!nx.menu.includes(U.need),on=((me.rent||{})[nk]||{})[q],c=rentCost(me.up,q);return`<button class="up rent${on?' max':w<c||lk?' no':''}" data-r="${q}"><i>${ICON.robot}</i><div><b>${U.n} <small>하루 대여</small></b>${lk?'떡볶이를 팔기 시작하면 빌릴 수 있어요':on?'빌렸어요! 다시 누르면 취소돼요':U.d}</div><span class="c">${on?'대여 완료':(c/10000)+'만원'}</span></button>`}).join('')}</div></div><div class="news"><b>내일 카드 「${CARDS[nc].n}」</b> ${esc(CARDS[nc].d)}</div>`}</div></div></div>`;
+   `<div class="ups">${Object.entries(UPS).map(([u,U])=>{const l=(me.up||{})[u]|0,m=l>=maxLv(u),c=m?0:U.cost[l];const lk=U.need&&!nx.menu.includes(U.need);return`<button class="up${u==='ext'?' wide':u==='mach'?' mid':''}${m?' max':w<c||lk?' no':''}" data-u="${u}"><i>${u==='elf'?charSVG('elf',0):u==='bar'?charSVG('kid',0):ICON[u]}</i><div><b>${U.n}</b>${m?'최고 단계예요':lk?(MENU[U.need].n+'를 팔기 시작하면 살 수 있어요'):U.d[l]}</div><span class="c">${m?'완료':(c/10000)+'만원'}</span></button>`}).join('')}${eve?`<div class="free"><i>${ICON.robot}</i><div><b>결승 날은 기계 두 대가 공짜!</b>호떡 자동 기계와 떡볶이 젓는 기계를 그냥 빌려줘요. 철판과 판이 클수록 더 좋아요</div></div>`:`<div class="rents">${Object.entries(RENT).map(([q,U])=>{const lk=U.need&&!nx.menu.includes(U.need),on=((me.rent||{})[nk]||{})[q],c=rentCost(me.up,q);return`<button class="up rent${on?' max':w<c||lk?' no':''}" data-r="${q}"><i>${ICON.robot}</i><div><b>${U.n} <small>하루 대여</small></b>${lk?'떡볶이를 팔기 시작하면 빌릴 수 있어요':on?'빌렸어요! 다시 누르면 취소돼요':U.d}</div><span class="c">${on?'대여 완료':(c/10000)+'만원'}</span></button>`}).join('')}</div>`}</div><div class="news"><b>${eve?'결승':'내일'} 카드 「${CARDS[nc].n}」</b> ${esc(CARDS[nc].d)}</div>`}</div></div></div>`;
   const unrent=q=>{const R=(me.rent||{})[nk]||{};if(!R[q])return false;me.spent-=R[q];const n=Object.assign({},R);delete n[q];me.rent=Object.assign({},me.rent,{[nk]:n});return true};
   $$('#shop [data-r]').forEach(b=>b.onclick=()=>{const q=b.dataset.r,U=RENT[q];if(U.need&&!nx.menu.includes(U.need))return;if(unrent(q))sfx.tap();else{const c=rentCost(me.up,q);if(wallet()<c){sfx.lack();bump(b);return}me.spent=(me.spent||0)+c;me.rent=Object.assign({},me.rent,{[nk]:Object.assign({},(me.rent||{})[nk],{[q]:c})});sfx.buy()}save();shopK='';sync()});
   $$('#shop [data-u]').forEach(b=>b.onclick=()=>{const u=b.dataset.u,l=(me.up||{})[u]|0;if(l>=maxLv(u)||(UPS[u].need&&!nx.menu.includes(UPS[u].need)))return;const c=UPS[u].cost[l];if(wallet()<c){sfx.lack();bump(b);return}me.spent=(me.spent||0)+c;me.up=Object.assign({},me.up,{[u]:l+1});sfx.buy();for(const q in RENT)if(RENT[q].by===u&&unrent(q))tip(`${UPS[u].n}이 커져서 대여를 취소했어요. 다시 빌려 주세요`,3000);if(u==='ext'){setExt(l+1);sfx.chance();confettiAt(b);tip(['천막이 넓어졌어요!','야외 테이블이 생겼어요!','대형 포차 완성!','얼음 궁전이 생겼어요!','대관람차가 돌아가요!'][l],2200)}save();shopK='';sync()});
@@ -849,7 +936,7 @@ function drawOver(left){
   const end=S.phase==='end'||left<=0,k=[end,S.seq,me.best,run&&run.done].join();if(k===overK)return;overK=k;
   const g=run&&run.g.mode==='final'?run.g:null;
   if(g&&!end){me.best=Math.max(me.best||0,g.earned);overK=[end,S.seq,me.best,run.done].join();save({cur:0})}
-  $('#over').innerHTML=end?`<div class="felt" style="text-align:center;min-width:560px"><h1 style="font-size:46px">오늘 장사 끝!</h1><div style="width:170px;height:176px;margin:6px auto -6px">${charSVG('santa',3)}</div><div class="fac" style="grid-template-columns:1fr 1fr 1fr"><div>${CFG.days}일 매출<b>${won(dayTotal(me))}</b></div><div>결승 최고<b>${won(me.best)}</b></div><div style="background:var(--gold)">모두 더해서<b>${won(allTotal(me))}</b></div></div><p style="font-size:25px;margin:16px 0 0">순위는 TV에서 함께 봐요</p></div>`
+  $('#over').innerHTML=end?`<div class="felt" style="text-align:center;min-width:560px"><h1 style="font-size:46px">오늘 장사 끝!</h1><div style="width:170px;height:176px;margin:6px auto -6px">${charSVG('santa',3)}</div><div class="fac" style="grid-template-columns:1fr 1fr 1fr"><div>${CFG.days}일 매출<b>${won(dayTotal(me))}</b></div><div>${S.fin===2?'산타의 밤':'결승 최고'}<b>${won(me.best)}</b></div><div style="background:var(--gold)">모두 더해서<b>${won(allTotal(me))}</b></div></div>${S.fin===2?`<p style="font-size:33px;margin:14px 0 0">결승에서 평소 하루의 <span style="color:var(--red);font-size:42px">${mulT(mulOf(me,CFG))}</span>를 벌었어요!</p>`:''}<p style="font-size:25px;margin:10px 0 0">순위는 TV에서 함께 봐요</p></div>`
    :`<div class="felt" style="text-align:center;min-width:480px"><h1 style="font-size:40px">하트를 다 썼어요</h1><div style="font-size:58px;color:var(--red)">${won(g?g.earned:0)}</div><p style="font-size:24px;margin:4px 0 16px">내 최고 기록 ${won(me.best)}</p>${left>20?'<button class="btn" id="again">다시 도전</button>':'<p style="font-size:24px">시간이 거의 다 됐어요. TV를 봐요!</p>'}</div>`;
   const a=$('#again');if(a){a.disabled=true;setTimeout(()=>a.disabled=false,700);a.onclick=()=>{sfx.go();startRun({mode:'final',key:run.key,len:CFG.finalLen,snow:CFG.snow!==false});overK='';sync()}}
 }
@@ -872,7 +959,7 @@ async function login(cur){
       if(!form.num)return say('내 번호를 골라요');if(!nm)return say('이름을 써요');if(!form.group)return say('모둠을 골라요');
       const o=used['p'+form.num];if(o&&o.dev!==DEV&&!sure){sure=1;return say(`${form.num}번은 ${o.name} 친구가 들어와 있어요. 내 번호가 맞으면 한 번 더 눌러요`)}
       $('#goB').disabled=true;const old=o||(cur&&me&&me.gid===S.gid?me:{});
-      const rec={num:form.num,name:nm,group:form.group,color:form.color,dev:DEV,gid:S.gid,at:NET.now(),on:true,days:old.days||{},stars:old.stars||{},up:old.up||{},spent:old.spent||0,best:old.best||0,card:old.card||{},rent:old.rent||{}};
+      const rec={num:form.num,name:nm,group:form.group,color:form.color,dev:DEV,gid:S.gid,at:NET.now(),on:true,days:old.days||{},stars:old.stars||{},up:old.up||{},spent:old.spent||0,best:old.best||0,card:old.card||{},rent:old.rent||{},pt:old.pt||null};
       try{await NET.db.set('players/p'+form.num,rec);if(cur&&cur.num!==form.num)await NET.db.remove('players/p'+cur.num)}catch(e){$('#goB').disabled=false;return say('저장이 안 됐어요. 선생님께 말해요')}
       lsSet({num:form.num});enter(rec)}};
   d();$('#login').hidden=false}
@@ -894,15 +981,16 @@ function locked(){
   else if(S.paused){t='잠깐 멈췄어요';s='선생님을 봐요';k='bear'}
   const e=$('#lock');if(e.hidden!==!t)e.hidden=!t;if(t&&locked.t!==t){locked.t=t;$('#lkT').textContent=t;$('#lkS').textContent=s;$('#lock .c').innerHTML=charSVG(k,1);if(document.activeElement)document.activeElement.blur();if(run)run.g.holdCup(false);pourOff()}if(!t)locked.t='';
   return!!t}
-let lockMsg='',lastT=performance.now();
+let soloT=0,lockMsg='',lastT=performance.now();
 function loop(now){
   requestAnimationFrame(loop);const dt=Math.min(.1,(now-lastT)/1000);lastT=now;
   const lk=locked();snow(now,dt);if(ready&&!home.on)pubView(now);if(lk||!me||form)return;
   const r=sync();if(!run)return;
+  if(SOLO&&run.party&&r.play&&now-soloT>400){soloT=now;FIN=finStep([me],FIN,1-r.left/CFG.finalLen,CFG.finalLen,S.seq,NET.now())}
   const g=run.g,act=prac||(r.play&&!g.over);
-  if(act){if(!prac){run.left=r.left;if(g.mode==='day')g.t=Math.max(g.t,CFG.dayLen-r.left-dt)}{const fr=prac?0:FEST-(NET.now()-festAt)/1000;if(fr>0&&fr<=FEST){if(g.fest<=0){sfx.chance();tip('반 트리에 불이 켜졌어요! 모든 값이 두 배',3000)}g.fest=fr}}g.tick(dt);fx();
+  if(act){if(!prac){run.left=r.left;if(g.mode==='day')g.t=Math.max(g.t,(run.party?CFG.finalLen:CFG.dayLen)-r.left-dt)}{const fr=prac?0:FEST-(NET.now()-festAt)/1000;if(fr>0&&fr<=FEST){if(g.fest<=0){sfx.chance();tip('반 트리에 불이 켜졌어요! 모든 값이 두 배',3000)}g.fest=fr}}g.tick(dt);if(run.party)party();fx();
     if(g.over){sfx.over();pourOff();$('#stage').classList.remove('cht')}
-    if(!prac){run.save+=dt;if(run.save>3){run.save=0;if(g.mode==='day'){me.days=me.days||{};me.days['d'+run.day]=g.earned;save()}else{me.best=Math.max(me.best||0,g.earned);save()}}}}
+    if(!prac){run.save+=dt;if(run.party?run.save>(run.soon?.6:1.6):run.save>3){run.save=0;run.soon=0;if(run.party){me.best=g.earned;save()}else if(g.mode==='day'){me.days=me.days||{};me.days['d'+run.day]=g.earned;save()}else{me.best=Math.max(me.best||0,g.earned);save()}}}}
   draw();
 }
 /* ---- 누르기 ---- */
@@ -920,6 +1008,7 @@ addEventListener('pointermove',e=>{if(e.pointerId!==stP||!can())return;const k=p
 let cupP=null;$('#sCh').addEventListener('pointerdown',e=>{if(can()&&run.g.mach.length){const c=e.target.closest('.cell');if(c){actx();run.g.tapMach(+c.dataset.i);fx()}return}if(can()&&cupP==null){actx();cupP=e.pointerId;run.g.holdCup(true);fx()}});
 ['pointerup','pointercancel'].forEach(t=>addEventListener(t,e=>{if(e.pointerId===cupP){cupP=null;if(run){run.g.holdCup(false);fx()}}}));
 $('#custs').addEventListener('pointerdown',e=>{const c=e.target.closest('.cust');if(c&&can()){actx();run.g.serve(+c.dataset.i);fx()}});
+$('#ptB').addEventListener('pointerdown',()=>{actx();doShip()});
 $('#chance').addEventListener('pointerdown',()=>{if(can()){run.g.useChance();fx()}});
 $('#trays').addEventListener('pointerdown',e=>{const c=e.target.closest('.tray');if(c&&can()&&run.g.full(c.dataset.m)&&run.g.tray[c.dataset.m].n>0){run.g.toss(c.dataset.m);fx()}});
 $('#hDay').onclick=()=>{if(prac){prac=false;run=null;$('#toast').classList.remove('on');waitK='';sfx.tap()}};
@@ -937,7 +1026,7 @@ function solo(){
 function askPw(){lockMsg=' ';locked();$('#lock').innerHTML='<div style="font-size:34px">선생님 시연</div><input id="pw" type="password" inputmode="numeric" placeholder="비밀번호" style="height:60px;border:4px solid var(--ol);border-radius:16px;font-size:28px;text-align:center;color:var(--ol)"><small id="pm"></small>';
   $('#pw').oninput=()=>{if($('#pw').value===PW){$('#lock').innerHTML='<div class="c"></div><div id="lkT"></div><small id="lkS"></small>';locked.t='';solo()}else if($('#pw').value.length>=4){$('#pm').textContent='비밀번호가 달라요';$('#pw').value=''}}}
 /* ---- 첫 화면: 방 번호로 들어가기 ---- */
-const go=c=>{location.href='?c='+c+'&v=7'+(DEMO?'&demo':'')+(Q.get('s')?'&s='+Q.get('s'):'')};
+const go=c=>{location.href='?c='+c+'&v=8'+(DEMO?'&demo':'')+(Q.get('s')?'&s='+Q.get('s'):'')};
 function home(msg){
   ready=false;home.on=true;const L=store.get('last'),old=L&&Date.now()-L.at<HOURS12?L.c:'';
   form=null;pourOff();clearSnow();$('#login').innerHTML='';['#login','#shop','#over','#cd'].forEach(q=>$(q).hidden=true);$('#toast').classList.remove('on');$('#lock').hidden=true;$('#wait').hidden=false;
@@ -957,6 +1046,7 @@ layout();
   NET.db.on('cfg',v=>{CFG=Object.assign({},CFG0,v||{});sndSet()},bad);
   NET.db.on('fest',v=>{festAt=v&&v.at||0});
   NET.db.on('watch',v=>{watchV=v});
+  NET.db.on('fin',v=>{FIN=v});
   NET.db.on('count',v=>{joinN=v||0});
   let had=false;
   NET.db.on('state',async v=>{if(!v){store.set('last',null);if(had||!first){run=null;me=null;ready=false;if(off){off();off=null}}lsSet(null);if(!home.on)home(had?'선생님이 방을 닫았어요':ROOM+'번 방이 없어요. 번호를 다시 봐요');return}if(home.on){location.reload();return}had=true;S=Object.assign({},STATE0,v||{});if(!first)return;first=false;
