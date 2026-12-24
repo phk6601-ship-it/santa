@@ -2801,7 +2801,7 @@ const ROOT='santa';
 const Q=new URLSearchParams(location.search),DEMO=Q.has('demo');
 let ROOM=/^\d{4}$/.test(Q.get('c')||'')?Q.get('c'):'';   // 방 번호 4자리
 const PW='1234',HOURS12=12*3600e3;
-const CFG0={days:8,dayLen:120,shopLen:60,finalLen:300,groups:6,auto:true,sound:true,snow:true};
+const CFG0={free:false,days:8,dayLen:120,shopLen:60,finalLen:300,groups:6,auto:true,sound:true,snow:true};
 const STATE0={open:false,openAt:0,paused:0,phase:'lobby',day:0,startAt:0,endAt:0,gid:1,seq:1};
 const loadJS=u=>new Promise((r,j)=>{const s=document.createElement('script');s.src=u;s.onload=r;s.onerror=()=>j(new Error('load'));document.head.appendChild(s)});
 const NET={off:0,now:()=>Date.now()+NET.off,db:null};
@@ -2856,6 +2856,8 @@ const mmss=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%6
 const dayTotal=p=>Object.values((p&&p.days)||{}).reduce((a,b)=>a+(+b||0),0)+(+(p&&p.ex)||0); // ex: 라이벌·도감 보너스
 const dexN=p=>Object.keys((p&&p.dex)||{}).length,rwN=p=>Object.values((p&&p.rw)||{}).filter(x=>x&&x.w).length;
 const allTotal=p=>dayTotal(p)+(+(p&&p.best)||0);
+/* 각자 하기에서 다시 도전한 학생은 지난 판과 이번 판 가운데 더 많이 번 쪽으로 세요 */
+const OLDK=['days','stars','best','dex','rw','ex','pt'],bestOf=p=>p&&p.old&&allTotal(p.old)>allTotal(p)?Object.assign({},p,{days:{},stars:{},best:0,dex:{},rw:{},ex:0,pt:null},p.old):p;
 /* ===== 소리 (모두 즉석에서 만들어요) ===== */
 const SND={on:true,ctx:null,master:null,pour:null};
 function actx(){if(!SND.ctx){try{SND.ctx=new(window.AudioContext||window.webkitAudioContext)();SND.master=SND.ctx.createGain();SND.master.gain.value=.5;SND.master.connect(SND.ctx.destination)}catch(e){return null}}if(SND.ctx.state==='suspended')SND.ctx.resume();return SND.ctx}
@@ -2892,7 +2894,10 @@ function nextState(st,cfg,now){
 /* ===== 선생님 화면 ===== */
 let FN=null,fnT=0,RV=null,rvB=0,DXO=null,FE={n:0,at:0},S=Object.assign({},STATE0),CFG=Object.assign({},CFG0),P={},tab='run',ready=false,tvOn=false,rev=0,busy=false,online=false;
 const clock=()=>S.paused||NET.now(),expired=()=>S.open&&S.openAt&&NET.now()-S.openAt>HOURS12,isOpen=()=>S.open&&!expired();
-const list=()=>Object.values(P||{}).filter(p=>p&&p.num&&p.name).map(p=>p.gid===S.gid?p:Object.assign({},p,{days:{},stars:{},best:0,pt:null,rec:{},dex:{},rw:{},ex:0}));
+const list=()=>Object.values(P||{}).filter(p=>p&&p.num&&p.name).map(p=>p.gid===S.gid?p:Object.assign({},p,{days:{},stars:{},best:0,pt:null,rec:{},dex:{},rw:{},ex:0,my:null,old:null})).map(bestOf);
+const FREE=()=>!!CFG.free,free=()=>FREE()&&S.phase!=='end',begun=()=>FREE()&&list().some(p=>p.my&&p.my.phase&&p.my.phase!=='lobby'||p.old);
+/* 각자 하기: 학생마다 지금 어디쯤인지 */
+const stage=p=>{const m=p.my||{};return!m.phase||m.phase==='lobby'?'시작 전':m.phase==='day'?m.day+'일차 장사':m.phase==='shop'?m.day+'일차 정비':m.phase==='final'?'결승':'다 했어요'};
 const ranked=()=>list().map(p=>Object.assign({tot:allTotal(p)},p)).sort((a,b)=>b.tot-a.tot||a.num-b.num);
 /* 산타의 밤 대축제 */
 const isFest=()=>S.fin===2&&(S.phase==='final'||S.phase==='end'),finF=()=>Math.max(0,Math.min(1,(clock()-S.startAt)/Math.max(1,S.endAt-S.startAt))),actNow=()=>S.phase==='final'&&S.fin===2?actOf(finF()):0;
@@ -2907,13 +2912,14 @@ function rivTick(){if(S.phase!=='day'||S.day<2||!isOpen()||(RV&&RV.gid===S.gid&&
 const pairs=()=>{const M=RV&&RV.gid===S.gid&&RV.day===S.day?RV.m||{}:{},o=[],L=list(),f=n=>L.find(p=>p.num===n),d='d'+S.day;for(const k in M){const a=+k.slice(1),b=M[k];if(a<b||M['p'+b]!==a){const x=f(a),y=f(b);if(x&&y)o.push({x,y,a:+(x.days||{})[d]||0,b:+(y.days||{})[d]||0})}}return o.map(p=>Object.assign(p,{g:Math.abs(p.a-p.b)/Math.max(1,p.a+p.b)})).sort((p,q)=>q.a+q.b?p.g-q.g:0)};
 /* 특별 손님이 처음 등록되면 TV에 알려요 */
 function dexTick(){const n={};list().forEach(p=>n[p.num]=p.dex||{});if(DXO&&tvOn)for(const k in n)for(const c in n[k])if(DXO[k]&&!DXO[k][c]&&SPEC[c]){const p=P['p'+k];news.q.push([c,`${p?p.name:''}네 포차에 「${SPEC[c].n}」${/[가-힣]$/.test(SPEC[c].n)&&(SPEC[c].n.charCodeAt(SPEC[c].n.length-1)-44032)%28?'이':'가'} 왔어요!`])}DXO=n;news()}
-function news(){const e=$('#tvN');if(news.on||!news.q.length||!tvOn||!['day','final'].includes(S.phase)){if(!['day','final'].includes(S.phase))news.q=[];return}if(news.q.length>5)news.q=news.q.slice(-3);const[c,t]=news.q.shift();news.on=1;e.innerHTML=`<i>${charSVG(c,3)}</i><span>${esc(t)}</span>`;e.classList.add('on');sfx.gold();setTimeout(()=>e.classList.remove('on'),3000);setTimeout(()=>news.on=0,3500)}news.q=[];
-const phaseN=()=>S.phase==='lobby'?'대기실':S.phase==='day'?S.day+'일차 장사':S.phase==='shop'?(S.day>=CFG.days?'결승 준비':'가게 정비'):S.phase==='final'?'결승':'시상식';
-const nextN=()=>S.phase==='lobby'?'1일차 시작':S.phase==='day'?(clock()<S.endAt?'오늘 장사 끝내기':'가게 정비로'):S.phase==='shop'?(S.day<CFG.days?(S.day+1)+'일차 시작':'결승 시작'):S.phase==='final'?(clock()<S.endAt?'결승 끝내기':'시상식으로'):'';
+function news(){const e=$('#tvN');if(news.on||!news.q.length||!tvOn||!(free()||['day','final'].includes(S.phase))){if(!(free()||['day','final'].includes(S.phase)))news.q=[];return}if(news.q.length>5)news.q=news.q.slice(-3);const[c,t]=news.q.shift();news.on=1;e.innerHTML=`<i>${charSVG(c,3)}</i><span>${esc(t)}</span>`;e.classList.add('on');sfx.gold();setTimeout(()=>e.classList.remove('on'),3000);setTimeout(()=>news.on=0,3500)}news.q=[];
+const phaseN=()=>free()?'각자 하는 중':S.phase==='lobby'?'대기실':S.phase==='day'?S.day+'일차 장사':S.phase==='shop'?(S.day>=CFG.days?'결승 준비':'가게 정비'):S.phase==='final'?'결승':'시상식';
+const nextN=()=>free()?'마치고 시상식':S.phase==='lobby'?'1일차 시작':S.phase==='day'?(clock()<S.endAt?'오늘 장사 끝내기':'가게 정비로'):S.phase==='shop'?(S.day<CFG.days?(S.day+1)+'일차 시작':'결승 시작'):S.phase==='final'?(clock()<S.endAt?'결승 끝내기':'시상식으로'):'';
 const timed=()=>['day','shop','final'].includes(S.phase);
 const left=()=>{const c=clock();return S.startAt>c&&S.phase!=='shop'?(S.endAt-S.startAt)/1000:(S.endAt-c)/1000};
 const seqTx=f=>{const q=S.seq,g=S.gid;return NET.db.tx('state',v=>{v=Object.assign({},STATE0,v||{});if(v.seq!==q||v.gid!==g)return;return f(v)})};
-async function next(){if(busy||S.phase==='end')return;busy=true;try{await seqTx(v=>nextState(v,CFG,NET.now()))}catch(e){}setTimeout(()=>busy=false,400);rev=0}
+async function next(){if(busy||S.phase==='end')return;busy=true;try{await seqTx(v=>FREE()?Object.assign(v,{phase:'end',fin:2,seq:(v.seq||0)+1,startAt:NET.now(),endAt:NET.now()}):nextState(v,CFG,NET.now()))}catch(e){}setTimeout(()=>busy=false,400);rev=0}
+const resume=()=>seqTx(v=>Object.assign(v,{phase:'lobby',seq:(v.seq||0)+1,startAt:0,endAt:0}));
 const unpause=v=>{if(v.paused){const d=NET.now()-v.paused;v.startAt+=d;v.endAt+=d;v.paused=0}return v};
 const pause=()=>seqTx(v=>{if(v.paused)unpause(v);else v.paused=NET.now();return v});
 const toggleOpen=()=>{const o=isOpen();return seqTx(v=>{if(o){v.open=false;if(!v.paused&&v.phase!=='lobby'&&v.phase!=='end')v.paused=NET.now()}else{v.open=true;v.openAt=NET.now();unpause(v)}return v})};
@@ -2924,7 +2930,7 @@ async function reset(all){
   const g=(S.gid||1)+1,o={};if(!all)list().forEach(p=>o['p'+p.num]={num:p.num,name:p.name,group:p.group,color:p.color,dev:p.dev,on:p.on!==false,at:NET.now(),gid:g});
   await NET.db.set('state',Object.assign({},STATE0,{open:S.open,openAt:S.openAt||0,made:S.made||0,gid:g,seq:(S.seq||0)+1}));await NET.db.set('fest',null);await NET.db.set('snow',null);await NET.db.set('fin',null);await NET.db.set('rival',null);await NET.db.set('players',all||!Object.keys(o).length?null:o);rev=0}
 /* ---- 조종 화면 ---- */
-const stuURL=()=>new URL('./index.html?c='+ROOM+'&v=9'+(DEMO?'&demo':''),location.href).href.replace('index.html','');
+const stuURL=()=>new URL('./index.html?c='+ROOM+'&v=10'+(DEMO?'&demo':''),location.href).href.replace('index.html','');
 let hk='',mk2='';
 function head(){
   const k=[ROOM,isOpen(),online].join();if(k===hk)return;hk=k;
@@ -2934,28 +2940,28 @@ function head(){
   $$('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;hk='';mk2='';paint()})}
 function paint(){
   if(!ready)return;head();const L=list().sort((a,b)=>a.num-b.num);
-  const k=JSON.stringify([tab,S,CFG,isOpen(),tab==='run'?L.map(p=>[p.num,p.name,p.color,p.on]):tab==='rank'?L.map(p=>[p.num,p.name,p.tot,p.days,p.best,p.dex,p.rw]):tab==='look'?L.map(p=>[p.num,p.name,p.color,allTotal(p),p.lv&&[p.lv.c,p.lv.l,p.lv.o],stat(p,true)]):0,timed()&&clock()>=S.endAt]);
+  const k=JSON.stringify([tab,S,CFG,isOpen(),tab==='run'?L.map(p=>[p.num,p.name,p.color,p.on,FREE()&&stage(p)]):tab==='rank'?L.map(p=>[p.num,p.name,p.tot,p.days,p.best,p.dex,p.rw]):tab==='look'?L.map(p=>[p.num,p.name,p.color,allTotal(p),p.lv&&[p.lv.c,p.lv.l,p.lv.o],stat(p,true)]):0,timed()&&clock()>=S.endAt]);
   if($('#ck'))$('#ck').textContent=timed()?mmss(left()):'';
   if(k===mk2)return;mk2=k;const M=$('main');
   if(tab==='run'){
     const ph=['lobby',...Array.from({length:CFG.days},(_,i)=>'d'+(i+1)),'final','end'],cur=S.phase==='day'||S.phase==='shop'?'d'+S.day:S.phase,ci=ph.indexOf(cur);
-    M.innerHTML=`<div class="path">${ph.map((p,i)=>`<span class="${i===ci?'on':i<ci?'ok':''}">${p==='lobby'?'대기실':p==='final'?'결승':p==='end'?'시상식':p.slice(1)+'일차'}</span>`).join('')}</div><div class="two"><div><div class="now">${phaseN()}${S.paused?' (멈춤)':''}</div><div class="clk" id="ck">${timed()?mmss(left()):''}</div>
+    M.innerHTML=`<div class="path" ${FREE()?'hidden style="display:none"':''}>${ph.map((p,i)=>`<span class="${i===ci?'on':i<ci?'ok':''}">${p==='lobby'?'대기실':p==='final'?'결승':p==='end'?'시상식':p.slice(1)+'일차'}</span>`).join('')}</div><div class="two"><div><div class="now">${phaseN()}${S.paused?' (멈춤)':''}</div><div class="clk" id="ck">${timed()?mmss(left()):''}</div>
      <div class="stk">${S.phase!=='end'?`<button class="btn" id="nx" style="font-size:32px;padding:14px 34px" ${isOpen()?'':'disabled'}>${nextN()}</button>`:''}${isOpen()?'':'<div class="note">먼저 오른쪽 위에서 켜기를 눌러요</div>'}
-     <div class="rowb"><button class="btn g" id="tvB">TV로 크게 보기</button>${timed()&&isOpen()?`<button class="btn w" id="pz">${S.paused?'이어서 하기':'잠깐 멈춤'}</button>`:''}</div>
+     ${FREE()&&S.phase==='end'?'<button class="btn" id="rsm" style="font-size:28px">이어서 더 하기</button>':''}<div class="rowb"><button class="btn g" id="tvB">TV로 크게 보기</button>${timed()&&isOpen()?`<button class="btn w" id="pz">${S.paused?'이어서 하기':'잠깐 멈춤'}</button>`:''}</div>
      <div class="rowb" style="margin-top:14px"><button class="btn w s" id="r1">기록 지우고 처음부터</button><button class="btn w s" id="r2">방 닫기</button></div>
-     <p class="note">${CFG.auto?'장사와 정비는 시간이 되면 저절로 넘어가요. 이 화면을 켜 두어야 해요.':'장사와 정비를 단추로 직접 넘겨요.'}</p></div></div>
-     <div><div class="qr"><div class="q" id="qr"></div><div><span style="font-size:21px">방 번호</span> <span style="font-size:52px;color:#c0232f;letter-spacing:.06em">${ROOM}</span><br><a href="${stuURL()}" target="_blank">${esc(stuURL())}</a><br><button class="btn w s" id="cp" style="margin-top:9px">주소 복사</button></div></div><h2 style="font-size:24px;margin-bottom:9px">들어온 학생 ${L.length}명</h2><div class="kids">${L.map(p=>`<div class="kid ${p.on===false?'off':''}" style="border-left-color:${esc(p.color)}">${p.num}. ${esc(p.name)}${p.on===false?'<small>나감</small>':''}</div>`).join('')||'<span class="note">아직 없어요. 학생이 주소로 들어오면 여기에 보여요.</span>'}</div></div></div>`;
-    qrInto($('#qr'));if($('#nx'))$('#nx').onclick=()=>{const mid=(S.phase==='day'||S.phase==='final')&&clock()<S.endAt;mid?ask(`아직 ${mmss(left())} 남았어요. ${nextN()}?`,'끝내기',next):next()};$('#tvB').onclick=()=>tv(true);if($('#pz'))$('#pz').onclick=pause;
+     <p class="note">${FREE()?'학생이 장사 시작을 누르면 저마다 자기 속도로 해요. 이 화면에서 누를 것은 없어요. 멈출 때만 끄기를 눌러요.':CFG.auto?'장사와 정비는 시간이 되면 저절로 넘어가요. 이 화면을 켜 두어야 해요.':'장사와 정비를 단추로 직접 넘겨요.'}</p></div></div>
+     <div><div class="qr"><div class="q" id="qr"></div><div><span style="font-size:21px">방 번호</span> <span style="font-size:52px;color:#c0232f;letter-spacing:.06em">${ROOM}</span><br><a href="${stuURL()}" target="_blank">${esc(stuURL())}</a><br><button class="btn w s" id="cp" style="margin-top:9px">주소 복사</button></div></div><h2 style="font-size:24px;margin-bottom:9px">들어온 학생 ${L.length}명</h2><div class="kids">${L.map(p=>`<div class="kid ${p.on===false?'off':''}" style="border-left-color:${esc(p.color)}">${p.num}. ${esc(p.name)}${p.on===false?'<small>나감</small>':FREE()?`<small>${stage(p)}</small>`:''}</div>`).join('')||'<span class="note">아직 없어요. 학생이 주소로 들어오면 여기에 보여요.</span>'}</div></div></div>`;
+    qrInto($('#qr'));if($('#rsm'))$('#rsm').onclick=resume;if($('#nx'))$('#nx').onclick=()=>{if(free())return ask('모두 마치고 시상식을 할까요? 학생 화면에는 자기 기록이 나와요.','마치기',next);const mid=(S.phase==='day'||S.phase==='final')&&clock()<S.endAt;mid?ask(`아직 ${mmss(left())} 남았어요. ${nextN()}?`,'끝내기',next):next()};$('#tvB').onclick=()=>tv(true);if($('#pz'))$('#pz').onclick=pause;
     $('#r1').onclick=()=>ask('모든 매출과 장비를 지우고 대기실로 돌아가요. 이름은 남아요.','지우기',()=>reset(false));$('#r2').onclick=()=>ask(`${ROOM}번 방을 닫을까요? 기록이 모두 지워지고 학생은 첫 화면으로 돌아가요.`,'방 닫기',closeRoom);
     $('#cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(stuURL());$('#cp').textContent='복사했어요'};
   }else if(tab==='look'){
     M.innerHTML=`<div class="rowb" style="margin-bottom:14px;align-items:center"><button class="btn g" id="lkF">1등 포차 중계하기</button><button class="btn w" id="lkT">TV에 한눈에 보기</button><span class="note">이름을 누르면 그 아이 포차를 크게 볼 수 있어요.</span></div><div class="look">${L.map(p=>tile(p,true)).join('')||'<span class="note">학생이 들어오면 보여요.</span>'}</div>`;
     $('#lkF').onclick=()=>spec(0,true);$('#lkT').onclick=()=>{tvG=true;tv(true)};tiles(M)
   }else if(tab==='set'){
-    const lk=S.phase!=='lobby',seg=(k,o,d)=>`<div class="seg">${o.map(([v,n])=>`<button data-k="${k}" data-v="${v}" class="${String(CFG[k])===String(v)?'on':''}" ${d?'disabled':''}>${n}</button>`).join('')}</div>`;
+    const lk=S.phase!=='lobby'||begun(),seg=(k,o,d)=>`<div class="seg">${o.map(([v,n])=>`<button data-k="${k}" data-v="${v}" class="${String(CFG[k])===String(v)?'on':''}" ${d?'disabled':''}>${n}</button>`).join('')}</div>`;
     const tot=CFG.days*(CFG.dayLen+5)+CFG.days*(CFG.shopLen)+CFG.finalLen+20;
-    M.innerHTML=`<div class="set"><div>장사 날 수</div>${seg('days',[[4,'4일'],[6,'6일'],[8,'8일'],[10,'10일']],lk)}<div>하루 길이</div>${seg('dayLen',[[60,'1분'],[90,'1분 30초'],[120,'2분'],[150,'2분 30초'],[180,'3분']],lk)}<div>정비 시간</div>${seg('shopLen',[[40,'40초'],[50,'50초'],[60,'1분'],[80,'1분 20초']],lk)}<div>결승 시간</div>${seg('finalLen',[[240,'4분'],[300,'5분'],[360,'6분'],[480,'8분']],lk)}<div>넘어가기</div>${seg('auto',[[true,'저절로'],[false,'단추로 직접']])}<div>학생 태블릿 소리</div>${seg('sound',[[true,'켜기'],[false,'모두 끄기']])}<div>눈뭉치 장난</div>${seg('snow',[[true,'켜기'],[false,'끄기']])}</div>
-     <p style="font-size:24px;margin:26px 0 6px">시작부터 결승까지 약 ${Math.round(tot/60)}분 걸려요.</p><p class="note">${lk?'날 수와 시간은 대기실에서만 바꿀 수 있어요. 바꾸려면 "기록 지우고 처음부터"를 먼저 눌러요.':'설정은 이 컴퓨터에 기억돼서 다음 방에도 그대로 쓰여요.'}</p>`;
+    M.innerHTML=`<div class="set"><div>진행 방식</div>${seg('free',[[true,'각자 시작하기'],[false,'다 같이 하기']],lk)}<div>장사 날 수</div>${seg('days',[[4,'4일'],[6,'6일'],[8,'8일'],[10,'10일']],lk)}<div>하루 길이</div>${seg('dayLen',[[60,'1분'],[90,'1분 30초'],[120,'2분'],[150,'2분 30초'],[180,'3분']],lk)}${FREE()?'':`<div>정비 시간</div>${seg('shopLen',[[40,'40초'],[50,'50초'],[60,'1분'],[80,'1분 20초']],lk)}`}<div>결승 시간</div>${seg('finalLen',[[240,'4분'],[300,'5분'],[360,'6분'],[480,'8분']],lk)}${FREE()?'':`<div>넘어가기</div>${seg('auto',[[true,'저절로'],[false,'단추로 직접']])}`}<div>학생 태블릿 소리</div>${seg('sound',[[true,'켜기'],[false,'모두 끄기']])}<div>눈뭉치 장난</div>${seg('snow',[[true,'켜기'],[false,'끄기']])}</div>
+     <p style="font-size:24px;margin:26px 0 6px">시작부터 결승까지 약 ${Math.round(tot/60)}분 걸려요.${FREE()?' 정비를 빨리 마치면 더 짧아져요.':''}</p><p class="note">${lk?'날 수와 시간은 대기실에서만 바꿀 수 있어요. 바꾸려면 "기록 지우고 처음부터"를 먼저 눌러요.':'설정은 이 컴퓨터에 기억돼서 다음 방에도 그대로 쓰여요.'}</p>`;
     $$('.seg button').forEach(b=>b.onclick=()=>{const v=b.dataset.v;CFG[b.dataset.k]=v==='true'?true:v==='false'?false:+v;NET.db.set('cfg',CFG);store.set('cfg3',CFG);mk2='';paint()})
   }else{
     const R=ranked();M.innerHTML=`<div class="rowb" style="margin-bottom:16px"><button class="btn g" id="tvB">TV로 크게 보기</button><button class="btn w s" id="r1">기록 지우고 처음부터</button></div><table><tr><th>순위<th>학생<th class="r">장사 매출<th class="r">별<th class="r">도감<th class="r">라이벌 승<th class="r">${S.fin===2?'산타의 밤':'결승 최고'}<th class="r">합계<th></tr>${R.map((p,i)=>`<tr><td>${i+1}<td>${p.num}. ${esc(p.name)}<td class="r">${won(dayTotal(p))}<td class="r">${stars(p)}<td class="r">${dexN(p)}/12<td class="r">${rwN(p)}<td class="r">${won(p.best)}${isFest()&&p.best?` <span class="note">(${mulT(mulOf(p,CFG))})</span>`:''}<td class="r">${won(p.tot)}<td class="r"><button class="btn w s" data-x="${p.num}">삭제</button></tr>`).join('')}</table>${R.length?'':'<p class="note">학생이 들어오면 순위가 보여요.</p>'}`;
@@ -2966,14 +2972,15 @@ function paint(){
 const active=()=>isOpen()&&!S.paused&&(S.phase==='day'||S.phase==='final')&&clock()>S.startAt+6000&&clock()<S.endAt;
 function stat(p,me){ // 상태 글자: 선생님 화면에만 자세히
   if(p.on===false)return['나갔어요','x'];const v=p.lv;
+  if(free()){const m=p.my||{};if(!isOpen())return['잠깐 멈춤',''];if(me&&NET.now()-(p.at||0)>12000&&(m.phase==='day'||m.phase==='final'))return[stage(p)+', 멈춤','x'];return[stage(p),m.phase==='day'||m.phase==='final'?'ok':'']}
   if(!active())return[S.phase==='lobby'?'대기 중':S.phase==='shop'?'정비 중':'쉬는 중',''];
   if(v&&v.o)return['하트 끝',''];if(!me)return['장사 중','ok'];
   if(NET.now()-(p.at||0)>12000)return['화면을 벗어났어요','x'];
   const q=v?NET.now()-Math.max(v.tap||0,S.startAt):0;if(q>20000)return['손을 안 대요','x'];return['장사 중','ok']}
 function tile(p,me){const v=p.lv||{},s=stat(p,me);return`<button class="tl ${me&&s[1]==='x'?'bad':''}" data-w="${p.num}" style="border-top-color:${esc(p.color)}"><span class="a">${p.num}. ${esc(p.name)}</span><b>${won(allTotal(p))}</b><span class="z">${v.l>=0&&S.phase==='final'?[0,1,2].map(i=>`<i>${ICON.heart(i<v.l)}</i>`).join(''):v.c>=2&&active()?`${v.c}콤보`:''}<em class="${s[1]}">${s[0]}</em></span></button>`}
 const tiles=r=>r.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>spec(+b.dataset.w));
-let W_={n:0,f:false,beat:0,sw:0},tvG=false;
-function spec(n,follow){W_.f=!!follow;if(follow)n=leader();if(!n)return;$('#spec').hidden=false;const f=$('#spec iframe');if(!f.src)f.src='index.html?v=9&view&c='+ROOM+(DEMO?'&demo':'');aim(n)}
+let W_={n:0,f:false,beat:0,sw:0},tvG=false,tvQ=false;
+function spec(n,follow){W_.f=!!follow;if(follow)n=leader();if(!n)return;$('#spec').hidden=false;const f=$('#spec iframe');if(!f.src)f.src='index.html?v=10&view&c='+ROOM+(DEMO?'&demo':'');aim(n)}
 const leader=()=>{const R=(S.phase==='final'&&S.fin===2?byMul():ranked()).filter(p=>p.on!==false&&!(p.lv&&p.lv.o));return(R[0]||ranked()[0]||{}).num||0};
 function aim(n){W_.n=n;W_.beat=W_.sw=Date.now();NET.db.set('watch',{n,at:NET.now()});$('#spec iframe').contentWindow.postMessage({santaView:n},'*');specBar()}
 function specBar(){const p=P['p'+W_.n],R=ranked(),i=R.findIndex(x=>x.num===W_.n);if(!p){return specOff()}const k=[W_.n,p.name,i,R[i]&&R[i].tot,W_.f].join();if(k===specBar.k)return;specBar.k=k;
@@ -3000,6 +3007,7 @@ function fillRank(){
   [...L.children].forEach(e=>{if(!seen[e.dataset.n])e.remove()});
   const I=treeInfo(list(),CFG),k=I.s+'';if($('#trE').dataset.k!==k){$('#trE').dataset.k=k;$('#trE').innerHTML=treeSVG(I.s)}$('#trN').textContent=I.s+'/5';$('#trB').style.width=I.pc*100+'%';const fr=FEST-(NET.now()-FE.at)/1000;$('#trT').innerHTML=fr>0&&fr<=FEST?`<span style="font-size:30px;color:#c0232f">축제!<br>값 두 배 ${Math.ceil(fr)}</span>`:I.s>=5?'트리 완성!':won(Math.ceil(I.need/100)*100)+'<br>더 벌면 축제!';
   const Q=S.phase==='day'?pairs().slice(0,5):[],gl=$('#gpL');
+  if(free()){if(gl.dataset.r!==ROOM){gl.dataset.r=ROOM;gl.innerHTML='<div style="display:flex;gap:18px;align-items:center;padding-top:6px"><div id="tq2" style="width:196px;height:196px;flex:none"></div><div style="text-align:center;flex:1"><div style="font-size:26px;color:#7a5f5f">방 번호</div><div style="font-size:68px;line-height:1.1;color:#c0232f">'+ROOM+'</div></div></div>';qrInto($('#tq2'))}return}
   gl.innerHTML=S.phase==='day'?`<div class="gh">팽팽한 라이벌 대결</div>`+(Q.length?Q.map(q=>{const w=q.a+q.b?Math.max(.18,Math.min(.82,q.a/(q.a+q.b)))*100:50;return`<div class="vs" style="background:${q.x.color===q.y.color?'#5b6f80':esc(q.y.color)}"><i style="width:${w}%;background:${esc(q.x.color)}"></i><span>${esc(q.x.name)}</span><span>${esc(q.y.name)}</span></div>`}).join(''):`<div class="gn">${S.day<2?'내일부터 비슷한 친구와<br>매일 대결해요!':'짝을 정하고 있어요'}</div>`)
     :S.phase==='final'?'<div class="gh">다음은 대량 주문!</div><div class="gn">간식을 넉넉히<br>만들어 둬요</div>'
     :`<div class="gh">라이벌전을 많이 이긴 친구</div>`+list().filter(rwN).sort((a,b)=>rwN(b)-rwN(a)).slice(0,5).map((p,i)=>`<div class="gp" style="height:41px;font-size:25px"><span style="width:34px">${i+1}</span><span>${esc(p.name)}</span><span class="v">${rwN(p)}승</span></div>`).join('');
@@ -3021,13 +3029,14 @@ function fillSanta(){const B=$('#bsS');if(!B)return;const s=FN&&FN.seq===S.seq&&
   $('#bsR').innerHTML=byMul().slice(0,5).map((p,i)=>`<div class="gp" style="height:43px;font-size:27px"><span style="width:28px">${i+1}</span><span>${esc(p.name)}</span><span class="v">평소의 ${mulT(p.mul)}</span></div>`).join('')}
 function drop(t){const B=$('#bsS');if(!B)return;const e=document.createElement('i'),r=Math.random();e.className=t==='gift'?'dg':'df';e.innerHTML=t==='gift'?ICON.gift:FOOD[MK[r*4|0]]({gold:1});e.style.setProperty('--x',(r<.5?-1:1)*(300+Math.random()*160)+'px');e.style.left=t==='gift'?Math.random()*92+'%':'';$('#tvM').appendChild(e);setTimeout(()=>e.remove(),t==='gift'?1900:800)}
 function paintTV(){
-  if(!tvOn||!ready)return;const L=list(),k=[S.phase,S.day,S.gid,S.seq,rev,S.phase==='lobby'?L.map(p=>p.num+p.name+p.color).join():'',S.phase==='shop'?L.map(p=>(p.days||{})['d'+S.day]).join():'',tvG,actNow()].join('|');
-  const ck=[S.phase,S.day,isOpen(),!!S.paused,nextN(),mus.on,rev,tvG,!!L.length].join();
-  if(ck!==ctK){ctK=ck;$('#tvC').innerHTML=`<button class="btn s ${isOpen()?'':'g'}" id="t0">${isOpen()?'끄기':'켜기'}</button>${timed()&&isOpen()?`<button class="btn w s" id="t1">${S.paused?'이어서 하기':'잠깐 멈춤'}</button>`:''}<span class="sp"></span>${L.length?`<button class="btn ${tvG?'g':'w'} s" id="t6">${tvG?'원래 화면':'한눈에 보기'}</button><button class="btn w s" id="t7">1등 중계</button>`:''}<button class="btn w s" id="t2">${mus.on?'캐럴 끄기':'캐럴 켜기'}</button><button class="btn w s" id="t3">나가기</button>${S.phase!=='end'?`<button class="btn s" id="t4" style="font-size:24px" ${isOpen()?'':'disabled'}>${nextN()}</button>`:rev<revMax()?'<button class="btn s" id="t5" style="font-size:24px">다음 발표</button>':''}`;
-    $('#t0').onclick=toggleOpen;if($('#t6')){$('#t6').onclick=()=>{tvG=!tvG;paintTV()};$('#t7').onclick=()=>spec(0,true)}if($('#t1'))$('#t1').onclick=pause;$('#t2').onclick=()=>{music(!mus.on);ctK='';paintTV()};$('#t3').onclick=()=>tv(false);if($('#t4'))$('#t4').onclick=()=>{const mid=(S.phase==='day'||S.phase==='final')&&clock()<S.endAt;mid?ask(`아직 ${mmss(left())} 남았어요. ${nextN()}?`,'끝내기',next):next()};if($('#t5'))$('#t5').onclick=reveal}
+  if(!tvOn||!ready)return;const L=list(),FR=free()&&L.length>0&&!tvQ,k=[S.phase,S.day,S.gid,S.seq,rev,FR,S.phase==='lobby'&&!FR?L.map(p=>p.num+p.name+p.color).join():'',S.phase==='shop'?L.map(p=>(p.days||{})['d'+S.day]).join():'',tvG,actNow()].join('|');
+  const ck=[S.phase,S.day,isOpen(),!!S.paused,nextN(),mus.on,rev,tvG,tvQ,FREE(),!!L.length].join();
+  if(ck!==ctK){ctK=ck;$('#tvC').innerHTML=`<button class="btn s ${isOpen()?'':'g'}" id="t0">${isOpen()?'끄기':'켜기'}</button>${timed()&&isOpen()?`<button class="btn w s" id="t1">${S.paused?'이어서 하기':'잠깐 멈춤'}</button>`:''}<span class="sp"></span>${L.length?`<button class="btn ${tvG?'g':'w'} s" id="t6">${tvG?'원래 화면':'한눈에 보기'}</button><button class="btn w s" id="t7">1등 중계</button>`:''}<button class="btn w s" id="t2">${mus.on?'캐럴 끄기':'캐럴 켜기'}</button><button class="btn w s" id="t3">나가기</button>${free()&&L.length?`<button class="btn ${tvQ?'g':'w'} s" id="tQ">${tvQ?'순위 보기':'입장 QR'}</button>`:''}${FREE()&&S.phase==='end'?'<button class="btn w s" id="tR">이어서 더 하기</button>':''}${S.phase!=='end'?`<button class="btn s" id="t4" style="font-size:24px" ${isOpen()?'':'disabled'}>${nextN()}</button>`:rev<revMax()?'<button class="btn s" id="t5" style="font-size:24px">다음 발표</button>':''}`;
+    $('#t0').onclick=toggleOpen;if($('#t6')){$('#t6').onclick=()=>{tvG=!tvG;paintTV()};$('#t7').onclick=()=>spec(0,true)}if($('#t1'))$('#t1').onclick=pause;$('#t2').onclick=()=>{music(!mus.on);ctK='';paintTV()};$('#t3').onclick=()=>tv(false);if($('#tR'))$('#tR').onclick=resume;if($('#tQ'))$('#tQ').onclick=()=>{tvQ=!tvQ;tvG=false;ctK='';paintTV()};if($('#t4'))$('#t4').onclick=()=>{if(free())return ask('모두 마치고 시상식을 할까요?','마치기',next);const mid=(S.phase==='day'||S.phase==='final')&&clock()<S.endAt;mid?ask(`아직 ${mmss(left())} 남았어요. ${nextN()}?`,'끝내기',next):next()};if($('#t5'))$('#t5').onclick=reveal}
   if(tvG){const M=$('#tvM');if(k!==tvK){tvK=k;M.innerHTML=frame('<span style="color:#ffe07a">우리 반 포차</span> 한눈에 보기')+'<div class="look tvl"></div>';tvK2=''}const h=L.sort((a,b)=>a.num-b.num).map(p=>tile(p,false)).join('');if(h!==tvK2){tvK2=h;const g=M.querySelector('.look');g.innerHTML=h;tiles(g)}return}
   if(k!==tvK){tvK=k;const M=$('#tvM');
-    if(S.phase==='lobby'){M.innerHTML=`<div class="big" style="position:absolute;left:0;right:0;top:40px;font-size:120px;line-height:1">산타 <span style="color:#ffe07a">간식 포차</span></div><div class="fb" style="left:90px;top:210px;width:460px;height:570px;padding:34px;text-align:center"><div id="tq" style="width:310px;height:310px;margin:0 auto 12px"></div><div style="font-size:27px;color:#7a5f5f">QR을 찍거나 방 번호를 넣어요</div><div style="font-size:104px;line-height:1.05;color:#c0232f;letter-spacing:.06em">${ROOM}</div></div><div class="fb" style="left:590px;top:210px;width:920px;height:570px;padding:30px 34px;overflow:hidden"><h2 style="font-size:36px;margin-bottom:14px">문 연 가게 ${L.length}곳</h2><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:9px;font-size:27px">${L.sort((a,b)=>a.num-b.num).map(p=>`<div style="border:4px solid var(--ol);border-top:16px solid ${esc(p.color)};border-radius:14px;background:#fff;text-align:center;padding:6px 2px;white-space:nowrap;overflow:hidden">${esc(p.name)}</div>`).join('')}</div></div>`;qrInto($('#tq'))}
+    if(FR){M.innerHTML=frame('우리 반 <span style="color:#ffe07a">포차 순위</span>')+rankBox();fillRank()}
+    else if(S.phase==='lobby'){M.innerHTML=`<div class="big" style="position:absolute;left:0;right:0;top:40px;font-size:120px;line-height:1">산타 <span style="color:#ffe07a">간식 포차</span></div><div class="fb" style="left:90px;top:210px;width:460px;height:570px;padding:34px;text-align:center"><div id="tq" style="width:310px;height:310px;margin:0 auto 12px"></div><div style="font-size:27px;color:#7a5f5f">QR을 찍거나 방 번호를 넣어요</div><div style="font-size:104px;line-height:1.05;color:#c0232f;letter-spacing:.06em">${ROOM}</div></div><div class="fb" style="left:590px;top:210px;width:920px;height:570px;padding:30px 34px;overflow:hidden"><h2 style="font-size:36px;margin-bottom:14px">문 연 가게 ${L.length}곳</h2><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:9px;font-size:27px">${L.sort((a,b)=>a.num-b.num).map(p=>`<div style="border:4px solid var(--ol);border-top:16px solid ${esc(p.color)};border-radius:14px;background:#fff;text-align:center;padding:6px 2px;white-space:nowrap;overflow:hidden">${esc(p.name)}</div>`).join('')}</div></div>`;qrInto($('#tq'))}
     else if(S.phase==='day'){const D=dayDef(CFG,S.day);M.innerHTML=frame(`${S.day}일차 <span style="color:#ffe07a">${D.t}</span>`)+rankBox();fillRank()}
     else if(actNow()===1){M.innerHTML=frame('1막 <span style="color:#ffe07a">손님 폭주!</span>')+rankBox();fillRank()}
     else if(actNow()===2){M.innerHTML=frame('2막 <span style="color:#ffe07a">대량 주문</span> <span style="font-size:38px">누가 많이 완성할까요?</span>')+'<div id="odL"></div>';fillOrd()}
@@ -3036,7 +3045,7 @@ function paintTV(){
     else if(S.phase==='shop'){const T=list().map(p=>({p,v:+(p.days||{})['d'+S.day]||0})).sort((a,b)=>b.v-a.v).slice(0,3).filter(x=>x.v),last=S.day>=CFG.days,D=last?null:dayDef(CFG,S.day+1);
       M.innerHTML=frame(`${S.day}일차 <span style="color:#ffe07a">오늘의 장사왕</span>`)+`<div class="fb" style="left:44px;top:170px;width:900px;height:600px;padding:34px">${T.map((x,i)=>`<div style="display:flex;align-items:center;gap:26px;height:${i?150:210}px;font-size:${i?42:60}px"><div style="width:${i?130:190}px;height:${i?134:196}px">${charSVG(['santa','bear','bunny'][i],3)}</div><div>${esc(x.p.name)}<div style="font-size:${i?30:40}px;color:var(--red)">${won(x.v)}</div></div></div>`).join('')||'<div style="font-size:40px">기록을 모으고 있어요</div>'}</div><div class="fb" style="right:44px;top:170px;width:570px;height:600px;padding:40px;background:#fff7e6"><div style="font-size:34px;color:#7a5f5f">${last?'다음은':'내일은'}</div><div style="font-size:62px;line-height:1.15;color:var(--red);margin:6px 0 18px">${last?'결승!':D.t}</div><div style="font-size:37px;line-height:1.4">${last&&S.fin===2?'산타의 밤 대축제! 내 가게를 그대로 쓰고 하트도 없어요. 평소보다 몇 배를 버는지로 결승왕을 뽑아요.':last?'모두 똑같은 장비로 시작해요. 하트 3개를 다 쓰면 끝나지만, 시간이 남으면 다시 도전할 수 있어요.':D.note}</div>${(q=>q?`<div style="border-top:3px dashed #e0c08d;margin-top:20px;padding-top:16px;font-size:30px;line-height:1.35">오늘의 명승부<br><span style="font-size:38px;color:var(--red)">${esc(q.x.name)} 대 ${esc(q.y.name)}</span><br>${won(Math.abs(q.a-q.b))} 차이!</div>`:'')(pairs().filter(q=>q.a&&q.b).sort((p,q)=>Math.abs(p.a-p.b)-Math.abs(q.a-q.b))[0])}</div>`}
     else ceremony(M)}
-  else if(actNow()===2)fillOrd();else if(actNow()===3)fillSanta();else if(S.phase==='day'||S.phase==='final')fillRank();
+  else if(FR)fillRank();else if(actNow()===2)fillOrd();else if(actNow()===3)fillSanta();else if(S.phase==='day'||S.phase==='final')fillRank();
 }
 const festC=()=>S.fin===2&&list().some(p=>p.best>0),revMax=()=>festC()?9:5;
 function ceremony(M){
@@ -3058,10 +3067,10 @@ function music(on){mus.on=on;clearTimeout(mus.h);if(!on){if(mus.g)mus.g.gain.val
 /* ---- 저절로 넘기기 ---- */
 let cntOld=-1;
 function tick(){
-  if(!ready||closing)return;finTick();rivTick();dexTick();paint();specTick();if(tvOn){paintTV();const t=$('#tvT');if(t){const c=clock();t.textContent=S.phase==='end'||S.phase==='shop'&&!CFG.auto?'':S.startAt>c&&S.phase!=='shop'?'준비!':mmss(left())}}
+  if(!ready||closing)return;finTick();rivTick();dexTick();paint();specTick();if(tvOn){paintTV();const t=$('#tvT');if(t){const c=clock();t.textContent=free()||S.phase==='end'||S.phase==='shop'&&!CFG.auto?'':S.startAt>c&&S.phase!=='shop'?'준비!':mmss(left())}}
   const n=list().length;if(n!==cntOld){cntOld=n;NET.db.set('count',n)}
-  if(isOpen()&&!S.paused&&(S.phase==='day'||S.phase==='final')&&clock()>S.startAt+1500&&S.endAt-clock()>FEST*1000){const I=treeInfo(list(),CFG);if(I.s>FE.n&&NET.now()-FE.at>FEST*1000){FE={n:FE.n+1,at:NET.now()};NET.db.set('fest',FE);if(tvOn){sfx.chance();confetti(120)}}}
-  if(!CFG.auto||!isOpen()||S.paused||busy||!timed())return;const o=NET.now()-S.endAt;if(o>=(S.phase==='day'?3500:S.phase==='final'?4500:0))next()}
+  if(isOpen()&&!S.paused&&(free()||(S.phase==='day'||S.phase==='final')&&clock()>S.startAt+1500&&S.endAt-clock()>FEST*1000)){const I=treeInfo(list(),CFG);if(I.s>FE.n&&NET.now()-FE.at>FEST*1000){FE={n:FE.n+1,at:NET.now()};NET.db.set('fest',FE);if(tvOn){sfx.chance();confetti(120)}}}
+  if(FREE()||!CFG.auto||!isOpen()||S.paused||busy||!timed())return;const o=NET.now()-S.endAt;if(o>=(S.phase==='day'?3500:S.phase==='final'?4500:0))next()}
 /* ---- 들어오기: 비밀번호 → 방 만들기 ---- */
 const say=t=>{const e=$('#pw small');if(e)e.innerHTML=t};
 function menu(){
@@ -3075,7 +3084,7 @@ async function make(){
   for(let t=0;t<8;t++){ROOM=String(1000+Math.floor(Math.random()*9000));if(!await netOK())return;
     let s;try{s=await NET.db.get('state')}catch(e){return bad()}
     if(s&&Date.now()-(s.made||0)<2*HOURS12)continue;             // 다른 반이 쓰는 방이면 다른 번호로
-    CFG=Object.assign({},CFG0,store.get('cfg3')||Object.assign({},store.get('cfg2')||{},{finalLen:300}));const n=NET.now();
+    CFG=Object.assign({},CFG0,{free:true},store.get('cfg3')||Object.assign({},store.get('cfg2')||{},{finalLen:300}));const n=NET.now();
     try{for(const k of['players','fest','snow','count','watch','view','fin','rival'])await NET.db.remove(k);await NET.db.set('cfg',CFG);await NET.db.set('state',Object.assign({},STATE0,{open:true,openAt:n,made:n}))}catch(e){return bad()}
     return start()}
   menu();say('다시 한번 눌러 주세요')}
