@@ -2456,12 +2456,26 @@ const CARDS={
   combo:{n:'콤보 장인',d:'콤보로 더 받는 돈이 두 배예요',i:'elf'},
   gift:{n:'선물 소나기',d:'선물 썰매가 두 배로 자주 와요',i:'gift'},
   calm:{n:'느긋한 하루',d:'손님이 오래 기다려 주고 돈도 조금 더 내요',i:'granny'},
+  hand:{n:'장인의 손맛',d:'기계와 알바 없이 손으로 만드는 간식 값이 크게 올라요',i:'mitt'},
+  oil:{n:'기름칠한 기계',d:'기계와 알바가 더 빨라지고, 그 간식 값도 올라요',i:'robot'},
   allin:{n:'한 방 승부',d:'모든 값이 껑충! 대신 손님을 놓치면 5천 원을 잃어요',i:'santa'}
 };
-function drawCards(seed,menu){ // 새로고침해도 같은 3장
+/* 숨은 조합: 비법과 산타 카드가 만나면 하루 동안 모든 값이 올라요 */
+const SYN={
+  fall:{n:'치즈 폭포',r:'cheese',c:['fast','hotking']},seedy:{n:'씨앗 풍년',r:'seed',c:['hotking','oil']},crabf:{n:'꽃게 축제',r:'crab',c:['odking','crowd']},
+  broth:{n:'국물 맛집',r:'soup',c:['rich','odking']},cloud:{n:'구름 선물',r:'marsh',c:['gift','chking']},minty:{n:'민트 열풍',r:'mint',c:['chking','wide']},
+  roset:{n:'로제 대란',r:'rose',c:['crowd','ttking']},chzz:{n:'끝판 치즈',r:'chtt',c:['combo','ttking']},shrp:{n:'새우 파티',r:'shrimp',c:['frking','rich']},
+  crisp:{n:'겉바속촉',r:'twice',c:['fast','frking']},gsl:{n:'황금 썰매',r:'gold',c:['sleigh','hand']},table:{n:'느긋한 한 상',r:'set',c:['calm','rich']}
+},SYNX=1.2,SYNB=10000;
+const synOf=(rec,c)=>c&&Object.keys(SYN).find(k=>rec.includes(SYN[k].r)&&SYN[k].c.includes(c))||'';
+/* 꿀조합: 함께 시킨 손님에게 모두 황금으로 주면 더 받아요 */
+const PAIRS=[['tteok','fry','분식 세트'],['hot','choco','달콤 세트'],['odeng','tteok','뜨끈 세트']],PAIRX=1.3;
+const pairOf=need=>{const p=PAIRS.find(p=>need[p[0]]&&need[p[1]]);return p?p[2]:''};
+const rrCost=d=>5000*d; // 카드 다시 뽑기: 날이 갈수록 비싸져요
+function drawCards(seed,menu,ex=[]){ // 새로고침해도 같은 3장
   let h=2166136261;for(const c of String(seed)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}
   const r=()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return(h>>>0)/4294967296};r();r();
-  const K=Object.keys(CARDS).filter(k=>!CARDS[k].m||(menu.includes(CARDS[k].m)&&menu.length>1)),o=[];
+  const K=Object.keys(CARDS).filter(k=>!ex.includes(k)&&(k!=='oil'||menu.length>2)&&(!CARDS[k].m||(menu.includes(CARDS[k].m)&&menu.length>1))),o=[];
   while(o.length<3){const k=K.splice(Math.floor(r()*K.length),1)[0];if(CARDS[k].m&&o.some(x=>CARDS[x].m))continue;o.push(k)}return o}
 const PRC={allin:1.35,crowd:1.2,fast:1.15,calm:1.1};
 const FINAL_UP={ext:1,grill:2,pot:1,fire:1,tray:1,stove:0,elf:0};
@@ -2482,17 +2496,19 @@ class Game{
     this.mach=Array.from({length:upV(up,'mach')},()=>({s:0,v:0}));this.spawn=1;this.ri=0;this.rushT=0;
     if(this.def)while(this.ri<this.def.rush.length&&this.def.rush[this.ri]*this.len<this.t)this.ri++;
     this.sold=0;this.gauge=0;this.ch=0;this.elfT=1.5;
-    const C=this.card=this.mode==='day'?o.card||'':'';const X=this.rx={};(o.rec||[]).forEach(k=>X[k]=1);this.gm=X.gold?1.55:1.3;this.got=Object.assign({},o.got);this.spD={};this.spq=[];this.spT=2;this.spC=0;this.g1=C==='wide'?1.9:G1;this.f1=Math.min(1.98,this.g1+(X.twice?.35:0));this.cg0=C==='wide'||X.mint?.68:CG0;this.cg1=C==='wide'?.97:CG1;this.nch=C==='sleigh'?6:NCH;
+    const C=this.card=this.mode==='day'?o.card||'':'';const X=this.rx={};(o.rec||[]).forEach(k=>X[k]=1);this.syn=synOf(o.rec||[],C);this.syE=!this.syn;this.oil=C==='oil'?1.4:1;this.hx=C==='hand'?1.25+.05*Math.min(7,this.mode==='day'?this.def.i:0):1;this.gm=X.gold?1.55:1.3;this.got=Object.assign({},o.got);this.spD={};this.spq=[];this.spT=2;this.spC=0;this.g1=C==='wide'?1.9:G1;this.f1=Math.min(1.98,this.g1+(X.twice?.35:0));this.cg0=C==='wide'||X.mint?.68:CG0;this.cg1=C==='wide'?.97:CG1;this.nch=C==='sleigh'?6:NCH;
     this.fest=0;this.snow=!!o.snow;this.di=this.mode==='day'?this.def.i:9;
     this.gift=null;this.giftT=this.mode==='practice'?1e9:(C==='gift'?8:14)+this.rnd()*8;this.rac=null;this.racT=this.di<1||this.mode==='practice'?1e9:16+this.rnd()*10;
-    this.st={served:0,angry:0,gold:0,burnt:0,combo:0,best:0,santa:0,gifts:0,rac:0,chn:0};this.ev=[];
+    this.st={served:0,angry:0,gold:0,burnt:0,combo:0,best:0,santa:0,gifts:0,rac:0,chn:0,pair:0};this.ev=[];
   }
   emit(k,o){this.ev.push(Object.assign({k},o))}
   has(m){return this.menu.includes(m)}
   cookT(){return 3.7*(this.def&&this.def.cold?1.3:1)/(this.card==='fast'?1.45:1)/upV(this.up,'fire')}
   fryT(){return this.cookT()*1.35}
   odengT(){return 6.2*(this.def&&this.def.cold?1.3:1)/(this.card==='fast'?1.45:1)/upV(this.up,'fire')}
-  price(m){const k=this.card&&CARDS[this.card].m,X=this.rx;return MENU[m].p*(m==='hot'?(X.cheese?1.7:1):m==='odeng'?(X.crab?1.7:1):m==='choco'?(X.mint?1.5:1):m==='fry'?(X.shrimp?1.7:1)*(X.twice?1.35:1):(X.chtt?1.5:1)*(X.rose?1.25:1))*(this.def&&this.def.storm&&m!=='hot'?1.5:1)*(k?(k===m?2:.8):1)*(PRC[this.card]||1)*(m==='choco'&&this.mach.length?1.25:1)*(m==='hot'&&this.rent.hot?[1,1.15,1.4,1.8][upLv(this.up,'grill')]:1)*(m==='tteok'&&this.rent.tteok?[1,1.2,1.5][upLv(this.up,'pan')]:1)*(m==='fry'&&this.rent.fry?[1,1.2,1.5][upLv(this.up,'fry')]:1)*(this.xl>=5?1.4:this.big?1.12:1)*(this.def&&this.def.market?1.2:1)*(this.def&&this.def.dark?1.3:1)*(this.fest>0?2:1)}
+  /* 기계나 알바가 만드는 간식인가요 */
+  auto(m){return m==='odeng'?upLv(this.up,'elf')>0:m==='choco'?this.mach.length>0||this.barL>0:!!this.rent[m]}
+  price(m){const k=this.card&&CARDS[this.card].m,X=this.rx;return MENU[m].p*(m==='hot'?(X.cheese?1.7:1):m==='odeng'?(X.crab?1.7:1):m==='choco'?(X.mint?1.5:1):m==='fry'?(X.shrimp?1.7:1)*(X.twice?1.35:1):(X.chtt?1.5:1)*(X.rose?1.25:1))*(this.def&&this.def.storm&&m!=='hot'?1.5:1)*(k?(k===m?2:.8):1)*(PRC[this.card]||1)*(m==='choco'&&this.mach.length?1.25:1)*(m==='hot'&&this.rent.hot?[1,1.15,1.4,1.8][upLv(this.up,'grill')]:1)*(m==='tteok'&&this.rent.tteok?[1,1.2,1.5][upLv(this.up,'pan')]:1)*(m==='fry'&&this.rent.fry?[1,1.2,1.5][upLv(this.up,'fry')]:1)*(this.xl>=5?1.4:this.big?1.12:1)*(this.def&&this.def.market?1.2:1)*(this.def&&this.def.dark?1.3:1)*(this.fest>0?2:1)*(this.syn?SYNX:1)*(this.hx>1&&!this.auto(m)?this.hx:1)*(this.oil>1&&this.auto(m)?1.3:1)}
   add(m,gold,at){
     this.tray[m][gold?'g':'n']++;
     if(gold){this.st.gold++;if(!at.q&&this.ch<=0&&this.gauge<this.nch){this.gauge++;if(this.gauge===this.nch)this.emit('chanceReady')}}
@@ -2501,7 +2517,7 @@ class Game{
   full(m){return this.tray[m].n+this.tray[m].g>=this.cap}
   tick(dt){
     if(this.over)return;
-    this.t+=dt;const sp=this.ch>0?2:1;
+    this.t+=dt;const sp=this.ch>0?2:1,od=dt*this.oil;if(!this.syE){this.syE=true;this.emit('syn',{s:this.syn})}
     if(this.ch>0){this.ch-=dt;if(this.ch<=0){this.ch=0;this.gauge=0;this.emit('chanceEnd')}}
     if(this.mode==='final'){const l=1+Math.floor(this.t/15);if(l!==this.lv){this.lv=l;this.emit('level',{lv:l})}}
     const T=this.cookT(),O=this.odengT();
@@ -2523,14 +2539,14 @@ class Game{
     if(this.rac){this.rac.t-=dt;if(this.rac.t<=0){const T=this.tray[this.rac.m];let n=0;while(n<2&&(T.n||T.g)){T.n?T.n--:T.g--;n++}this.emit('racSteal',{m:this.rac.m,n});this.rac=null}}
     // 요정 알바: 어묵 담당
     const el=upV(this.up,'elf');
-    if(el&&this.has('odeng')){this.elfT-=dt*el;if(this.elfT<=0){this.elfT=1.7;
+    if(el&&this.has('odeng')){this.elfT-=od*el;if(this.elfT<=0){this.elfT=1.7;
       const r=this.pot.findIndex(x=>x.s&&x.p>=1);
       if(r>=0&&!this.full('odeng')){this.tapPot(r,true)}else{const e=this.pot.findIndex(x=>!x.s);if(e>=0)this.tapPot(e,true)}}}
     // 떡볶이: 저어야 익고, 안 저으면 눌어붙어요
     const P=this.pan;
     if(P.s===1){
       if(this.rent.tteok)P.p=.05;
-      const g=Math.min(P.p,dt/(this.rent.tteok?4.2:2.4)*sp);P.m+=g;P.p=Math.max(0,Math.min(P.p-g,.04));
+      const g=Math.min(P.p,(this.rent.tteok?od/4.2:dt/2.4)*sp);P.m+=g;P.p=Math.max(0,Math.min(P.p-g,.04));
       if(g>dt*.12)P.k=Math.max(0,P.k-dt*1.4);else if(this.ch<=0)P.k+=dt/(this.def&&this.def.cold?9:7)/(this.rx.chtt?1.6:1);
       if(P.k>=.6&&!P.bad){P.bad=true;this.emit('stick')}
       if(P.k>=1){P.s=2;this.st.burnt++;this.emit('panBurnt')}
@@ -2545,16 +2561,16 @@ class Game{
     if(F.s===2){F.t+=dt;if(this.rent.fry)F.k+=dt/.8;else if(F.t>6){F.q=0;F.k=1;this.emit('greasy')}
       if(F.k>=1){F.s=3;F.left=this.fryN;F.gold=!!F.q||this.ch>0;F.first=true;this.emit('fryDone')}}
     if(F.s===3){while(F.left>0&&!this.full('fry')){this.add('fry',F.gold,{st:'fry',n:this.fryN,q:!F.first,auto:!!this.rent.fry});F.first=false;F.left--}if(F.left<=0){F.s=0;F.p=F.k=F.t=0}}
-    if(this.rent.fry&&this.has('fry')){this.robF-=dt;if(this.robF<=0){this.robF=.5;if(F.s===0?!this.full('fry'):F.s===4)this.tapFry(true);else if(F.s===1&&F.p>=1.02)this.liftFry(true)}}
+    if(this.rent.fry&&this.has('fry')){this.robF-=od;if(this.robF<=0){this.robF=.5;if(F.s===0?!this.full('fry'):F.s===4)this.tapFry(true);else if(F.s===1&&F.p>=1.02)this.liftFry(true)}}
     // 대여 기계
     if(this.rent.hot){
       this.grill.forEach(c=>{if((c.s===1||c.s===2)&&c.p>this.g1-.12)c.p=this.g1-.12});
-      this.robT-=dt;if(this.robT<=0){this.robT=.42;const f=this.full('hot');let i=this.grill.findIndex(c=>c.s===3||(c.s===1&&c.p>=1.02)||(c.s===2&&c.p>=1.02&&!f));if(i<0&&!f)i=this.grill.findIndex(c=>!c.s);if(i>=0)this.tapGrill(i,true)}}
+      this.robT-=od;if(this.robT<=0){this.robT=.42;const f=this.full('hot');let i=this.grill.findIndex(c=>c.s===3||(c.s===1&&c.p>=1.02)||(c.s===2&&c.p>=1.02&&!f));if(i<0&&!f)i=this.grill.findIndex(c=>!c.s);if(i>=0)this.tapGrill(i,true)}}
     if(this.rent.tteok&&this.has('tteok')){if(P.s===2){P.s=0;P.m=P.k=0}if(P.s===0&&!this.full('tteok')){this.robP-=dt;if(this.robP<=0){this.robP=1;this.tapPan(true)}}}
     // 핫초코 기계: 황금 줄에서 저절로 멈춰요
-    this.mach.forEach((c,i)=>{if(c.s===1){c.v+=dt/(this.mach.length>=4?2.1:2.8)*sp;if(c.v>=.86){c.v=.86;c.s=2;this.emit('machDone',{i})}}if(c.s===2&&!this.full('choco')){c.s=0;c.v=0;this.add('choco',true,{st:'mach',i})}});
+    this.mach.forEach((c,i)=>{if(c.s===1){c.v+=od/(this.mach.length>=4?2.1:2.8)*sp;if(c.v>=.86){c.v=.86;c.s=2;this.emit('machDone',{i})}}if(c.s===2&&!this.full('choco')){c.s=0;c.v=0;this.add('choco',true,{st:'mach',i})}});
     // 핫초코 알바: 기계가 있으면 기계를 돌리고, 없으면 손으로 따라요
-    if(this.barL&&this.has('choco')){this.barT-=dt;if(this.barT<=0){
+    if(this.barL&&this.has('choco')){this.barT-=od;if(this.barT<=0){
       if(this.mach.length){this.barT=this.barL>1?1:1.9;const e=this.mach.findIndex(x=>!x.s);if(e>=0&&!this.full('choco'))this.tapMach(e,true)}
       else{this.barT=this.barL>1?4.2:6.5;if(!this.full('choco'))this.add('choco',this.rnd()<(this.barL>1?.75:.5),{st:'choco',bar:1})}}}
     // 특별 손님
@@ -2581,7 +2597,7 @@ class Game{
       else{const r=c.pat/c.max;c.mood=r>.6?0:r>.3?1:2}});
   }
   arriveSp(i,k){this.spN=(this.spN|0)+1;const need={},M=this.menu,R=this.rnd,a=M[R()*M.length|0],b=M[R()*M.length|0];need[a]=2;need[b]=(need[b]||0)+1;const p=38*upV(this.up,'stove');
-    this.cid=(this.cid||0)+1;this.cust[i]={id:this.cid,kind:k,need,n:3,pat:p,max:p,mood:0,out:0,inn:.35,pay:0,gold:true,santa:false,sp:1,kn:Object.keys(need).length,cc:need.choco|0};this.emit('spArrive',{i,kind:k})}
+    this.cid=(this.cid||0)+1;this.cust[i]={id:this.cid,kind:k,need,n:3,pat:p,max:p,mood:0,out:0,inn:.35,pay:0,gold:true,santa:false,sp:1,pr:pairOf(need),kn:Object.keys(need).length,cc:need.choco|0};this.emit('spArrive',{i,kind:k})}
   arrive(){
     const free=this.cust.map((c,i)=>c?-1:i).filter(i=>i>=0);if(!free.length)return false;
     const R=this.rnd,i=free[R()*free.length|0],D=this.def;
@@ -2595,7 +2611,7 @@ class Game{
     const dayI=this.mode==='day'?D.i:0;
     let base=(18+4.5*n)*(this.mode==='final'?Math.max(.42,1-.035*(this.lv-1)):D&&D.party?.95:1-.028*dayI)*K.pat*upV(this.up,'stove')*(this.rx.soup?1.25:1);
     if(D&&D.storm)base*=.78;if(this.card==='crowd')base*=.85;if(this.card==='calm')base*=1.45;
-    this.cid=(this.cid||0)+1;this.cust[i]={id:this.cid,kind,need,n,pat:base,max:base,mood:0,out:0,inn:.35,pay:0,gold:true,santa:kind==='santa',kn:Object.keys(need).length,cc:need.choco|0};
+    this.cid=(this.cid||0)+1;this.cust[i]={id:this.cid,kind,need,n,pat:base,max:base,mood:0,out:0,inn:.35,pay:0,gold:true,santa:kind==='santa',pr:pairOf(need),kn:Object.keys(need).length,cc:need.choco|0};
     this.emit('arrive',{i});return true;
   }
   tapPan(auto){const P=this.pan;if(this.over||!this.has('tteok'))return;
@@ -2653,11 +2669,11 @@ class Game{
       if(c.need[m]<=0)delete c.need[m];}
     this.sold+=gave;
     if(!Object.keys(c.need).length){
-      let pay=c.pay*(c.santa?2:c.sp?3:1)*(this.rx.set&&c.kn>1?1.25:1)+(this.rx.marsh?c.cc*1200:0);const r=c.pat/c.max;pay+=r*c.n*200*kindOf(c.kind).tip*(this.rx.soup?2:1)*(this.card==='rich'?2:1)*(this.def&&this.def.cold?3:1)*(this.xl>=4?2:1);
+      let pay=c.pay*(c.santa?2:c.sp?3:1)*(this.rx.set&&c.kn>1?1.25:1)+(this.rx.marsh?c.cc*1200:0);const r=c.pat/c.max,pr=c.gold&&c.pr?c.pr:'';if(pr){pay*=PAIRX;this.st.pair++}pay+=r*c.n*200*kindOf(c.kind).tip*(this.rx.soup?2:1)*(this.card==='rich'?2:1)*(this.def&&this.def.cold?3:1)*(this.xl>=4?2:1);
       if(c.gold){this.st.combo++;this.st.best=Math.max(this.st.best,this.st.combo);if(this.st.combo>=2)pay*=1+Math.min(10,this.st.combo)*(this.card==='combo'?.08:.04)}
       else this.st.combo=0;
       pay=Math.round(pay/100)*100;this.earned+=pay;this.st.served++;if(c.santa)this.st.santa++;if(c.sp&&!this.got[c.kind]){this.got[c.kind]=1;this.emit('spGot',{i,kind:c.kind})}
-      c.mood=3;c.out=.9;this.emit('pay',{i,pay,gold:c.gold,combo:this.st.combo});
+      c.mood=3;c.out=.9;this.emit('pay',{i,pay,gold:c.gold,combo:this.st.combo,pr});
     }else if(gave){c.pat=Math.min(c.max,c.pat+2.5);this.emit('part',{i,gave,lack})}
     else this.emit('lack',{i,m:lack,santa:c.santa,have:lack?this.tray[lack].n:0});
   }
@@ -2744,6 +2760,7 @@ const ICON={
   ext:`<svg viewBox="0 0 90 80"><path d="M12 34V74H78V34" fill="#c98a55" stroke="${OL}" stroke-width="4"/><path d="M20 48H70V74H20Z" fill="#27405a" stroke="${OL}" stroke-width="4"/><path d="M6 10H84V30Q77 40 71 30Q64 40 58 30Q51 40 45 30Q38 40 32 30Q25 40 19 30Q12 40 6 30Z" fill="#d8343f" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/><path d="M19 10V30Q25 40 32 30V10ZM45 10V30Q51 40 58 30V10Z" fill="#fff7e6" stroke="${OL}" stroke-width="3"/><path d="M45 70V54M37 61L45 53L53 61" stroke="#ffe07a" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   pan:`<svg viewBox="0 0 80 60"><path d="M3 30H77" stroke="${OL}" stroke-width="11" stroke-linecap="round"/><ellipse cx="40" cy="32" rx="32" ry="22" fill="#46505e" stroke="${OL}" stroke-width="4"/><ellipse cx="40" cy="29" rx="25" ry="15" fill="#d23b26" stroke="${OL}" stroke-width="3"/><path d="M28 26h12M42 33h11M30 34h7M44 23h8" stroke="#ffc7a6" stroke-width="6" stroke-linecap="round"/></svg>`,
   fry:`<svg viewBox="0 0 80 72"><rect x="5" y="32" width="70" height="36" rx="8" fill="#9fb0bd" stroke="${OL}" stroke-width="4"/><rect x="13" y="40" width="54" height="20" rx="5" fill="#e3a93c" stroke="${OL}" stroke-width="3"/><path d="M40 20V6M31 5H49" stroke="${OL}" stroke-width="8" stroke-linecap="round"/><path d="M40 20V6M31 5H49" stroke="#d8343f" stroke-width="3" stroke-linecap="round"/><g transform="translate(28 22) scale(.55)" style="--c:#efa92f">${SHR(0,0,-20)}${GIM(38,2,16)}</g><path d="M14 27H66L60 48H20Z" fill="#dfe8ee" fill-opacity=".5" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/></svg>`,
+  mitt:`<svg viewBox="0 0 90 84"><path d="M26 80V56Q10 44 8 34Q8 25 17 27L28 34V16Q28 4 45 4Q62 4 64 18V56L62 80Z" fill="#d8343f" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/><rect x="20" y="58" width="50" height="20" rx="8" fill="#fff7e6" stroke="${OL}" stroke-width="4"/><path d="M46 46Q32 36 38 28Q43 24 46 30Q49 24 54 28Q60 36 46 46Z" fill="#ffe07a" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/><path d="M78 10v12M72 16h12M12 6v8M8 10h8" stroke="#f7c843" stroke-width="4" stroke-linecap="round"/></svg>`,
   robot:`<svg viewBox="0 0 90 84"><path d="M45 14V4" stroke="${OL}" stroke-width="5"/><circle cx="45" cy="5" r="5" fill="#ffe07a" stroke="${OL}" stroke-width="3"/><rect x="14" y="14" width="62" height="40" rx="12" fill="#8fb4c9" stroke="${OL}" stroke-width="4"/><rect x="22" y="22" width="46" height="24" rx="8" fill="#23415c"/><circle cx="35" cy="33" r="4.500" fill="#8ff0c0"/><circle cx="55" cy="33" r="4.500" fill="#8ff0c0"/><path d="M39 40q6 4 12 0" stroke="#8ff0c0" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M22 58h46l-4 20H26z" fill="#d8343f" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/><path d="M20 62L6 72M70 62L84 72" stroke="${OL}" stroke-width="6" stroke-linecap="round"/></svg>`,
   mach:`<svg viewBox="0 0 90 84"><rect x="8" y="6" width="74" height="72" rx="10" fill="#c23440" stroke="${OL}" stroke-width="4"/><rect x="16" y="36" width="58" height="34" rx="5" fill="#3b2530"/><path d="M28 28h12v14h-12zM52 28h12v14h-12z" fill="#d5dee4" stroke="${OL}" stroke-width="3"/><path d="M26 52h16l-2 17h-12zM50 52h16l-2 17h-12z" fill="#fff7e6" stroke="${OL}" stroke-width="3"/><circle cx="22" cy="18" r="4.500" fill="#ffe07a"/><circle cx="36" cy="18" r="4.500" fill="#8fe0a8"/><path d="M50 18h22" stroke="#fff7e6" stroke-width="4" stroke-linecap="round"/></svg>`,
   grill:`<svg viewBox="0 0 80 60"><rect x="4" y="14" width="72" height="32" rx="8" fill="#46505e" stroke="${OL}" stroke-width="4"/><circle cx="24" cy="30" r="9" fill="#eda63a" stroke="${OL}" stroke-width="3"/><circle cx="54" cy="30" r="9" fill="#f4dfb6" stroke="${OL}" stroke-width="3"/><path d="M16 46v8M64 46v8" stroke="${OL}" stroke-width="6" stroke-linecap="round"/></svg>`,
@@ -2886,7 +2903,7 @@ const dayTotal=p=>Object.values((p&&p.days)||{}).reduce((a,b)=>a+(+b||0),0)+(+(p
 const dexN=p=>Object.keys((p&&p.dex)||{}).length,rwN=p=>Object.values((p&&p.rw)||{}).filter(x=>x&&x.w).length;
 const allTotal=p=>dayTotal(p)+(+(p&&p.best)||0);
 /* 각자 하기에서 다시 도전한 학생은 지난 판과 이번 판 가운데 더 많이 번 쪽으로 세요 */
-const OLDK=['days','stars','best','dex','rw','ex','pt'],bestOf=p=>p&&p.old&&allTotal(p.old)>allTotal(p)?Object.assign({},p,{days:{},stars:{},best:0,dex:{},rw:{},ex:0,pt:null},p.old):p;
+const OLDK=['days','stars','best','dex','rw','ex','pt','syn'],bestOf=p=>p&&p.old&&allTotal(p.old)>allTotal(p)?Object.assign({},p,{days:{},stars:{},best:0,dex:{},rw:{},ex:0,pt:null,syn:{}},p.old):p;
 /* ===== 소리 (모두 즉석에서 만들어요) ===== */
 const SND={on:true,ctx:null,master:null,pour:null};
 function actx(){if(!SND.ctx){try{SND.ctx=new(window.AudioContext||window.webkitAudioContext)();SND.master=SND.ctx.createGain();SND.master.gain.value=.5;SND.master.connect(SND.ctx.destination)}catch(e){return null}}if(SND.ctx.state==='suspended')SND.ctx.resume();return SND.ctx}
@@ -2923,7 +2940,7 @@ function nextState(st,cfg,now){
 /* ===== 선생님 화면 ===== */
 let FN=null,fnT=0,RV=null,rvB=0,DXO=null,FE={n:0,at:0},S=Object.assign({},STATE0),CFG=Object.assign({},CFG0),P={},tab='run',ready=false,tvOn=false,rev=0,busy=false,online=false;
 const clock=()=>S.paused||NET.now(),expired=()=>S.open&&S.openAt&&NET.now()-S.openAt>HOURS12,isOpen=()=>S.open&&!expired();
-const list=()=>Object.values(P||{}).filter(p=>p&&p.num&&p.name).map(p=>p.gid===S.gid?p:Object.assign({},p,{days:{},stars:{},best:0,pt:null,rec:{},dex:{},rw:{},ex:0,my:null,old:null})).map(bestOf);
+const list=()=>Object.values(P||{}).filter(p=>p&&p.num&&p.name).map(p=>p.gid===S.gid?p:Object.assign({},p,{days:{},stars:{},best:0,pt:null,rec:{},dex:{},rw:{},ex:0,syn:{},my:null,old:null})).map(bestOf);
 const FREE=()=>!!CFG.free,free=()=>FREE()&&S.phase!=='end',begun=()=>FREE()&&list().some(p=>p.my&&p.my.phase&&p.my.phase!=='lobby'||p.old);
 /* 각자 하기: 학생마다 지금 어디쯤인지 */
 const stage=p=>{const m=p.my||{};return!m.phase||m.phase==='lobby'?'시작 전':m.phase==='day'?m.day+'일차 장사':m.phase==='shop'?m.day+'일차 정비':m.phase==='final'?'결승':'다 했어요'};
@@ -2940,7 +2957,10 @@ function rivTick(){if(S.phase!=='day'||S.day<2||!isOpen()||(RV&&RV.gid===S.gid&&
   RV={gid:S.gid,day:S.day,m};NET.db.set('rival',RV)}
 const pairs=()=>{const M=RV&&RV.gid===S.gid&&RV.day===S.day?RV.m||{}:{},o=[],L=list(),f=n=>L.find(p=>p.num===n),d='d'+S.day;for(const k in M){const a=+k.slice(1),b=M[k];if(a<b||M['p'+b]!==a){const x=f(a),y=f(b);if(x&&y)o.push({x,y,a:+(x.days||{})[d]||0,b:+(y.days||{})[d]||0})}}return o.map(p=>Object.assign(p,{g:Math.abs(p.a-p.b)/Math.max(1,p.a+p.b)})).sort((p,q)=>q.a+q.b?p.g-q.g:0)};
 /* 특별 손님이 처음 등록되면 TV에 알려요 */
-function dexTick(){const n={};list().forEach(p=>n[p.num]=p.dex||{});if(DXO&&tvOn)for(const k in n)for(const c in n[k])if(DXO[k]&&!DXO[k][c]&&SPEC[c]){const p=P['p'+k];news.q.push([c,`${p?p.name:''}네 포차에 「${SPEC[c].n}」${/[가-힣]$/.test(SPEC[c].n)&&(SPEC[c].n.charCodeAt(SPEC[c].n.length-1)-44032)%28?'이':'가'} 왔어요!`])}DXO=n;news()}
+function dexTick(){const n={};list().forEach(p=>n[p.num]=p.dex||{});if(DXO&&tvOn)for(const k in n)for(const c in n[k])if(DXO[k]&&!DXO[k][c]&&SPEC[c]){const p=P['p'+k];news.q.push([c,`${p?p.name:''}네 포차에 「${SPEC[c].n}」${/[가-힣]$/.test(SPEC[c].n)&&(SPEC[c].n.charCodeAt(SPEC[c].n.length-1)-44032)%28?'이':'가'} 왔어요!`])}DXO=n;
+  // 숨은 조합은 우리 반에서 처음 찾은 친구만 속보로 알려요
+  const y={};Object.values(P||{}).forEach(p=>{if(p&&p.gid===S.gid&&p.name)for(const o of[p.syn,p.old&&p.old.syn])for(const k in o||{})if(SYN[k]&&!y[k])y[k]=p.name});if(SYO)for(const k in y)if(!SYO[k]&&tvOn)news.q.push(['king',`${y[k]}네 포차가 숨은 조합 「${SYN[k].n}」${jo2(SYN[k].n)} 우리 반에서 처음 찾았어요!`]);SYO=Object.assign({},y,SYO&&SYG===S.gid?SYO:{});SYG=S.gid;news()}
+let SYO=null,SYG=0;const jo2=w=>(w.charCodeAt(w.length-1)-44032)%28?'을':'를';
 function news(){const e=$('#tvN');if(news.on||!news.q.length||!tvOn||!(free()||['day','final'].includes(S.phase))){if(!(free()||['day','final'].includes(S.phase)))news.q=[];return}if(news.q.length>5)news.q=news.q.slice(-3);const[c,t]=news.q.shift();news.on=1;e.innerHTML=`<i>${charSVG(c,3)}</i><span>${esc(t)}</span>`;e.classList.add('on');sfx.gold();setTimeout(()=>e.classList.remove('on'),3000);setTimeout(()=>news.on=0,3500)}news.q=[];
 const phaseN=()=>free()?'각자 하는 중':S.phase==='lobby'?'대기실':S.phase==='day'?S.day+'일차 장사':S.phase==='shop'?(S.day>=CFG.days?'결승 준비':'가게 정비'):S.phase==='final'?'결승':'시상식';
 const nextN=()=>free()?'마치고 시상식':S.phase==='lobby'?'1일차 시작':S.phase==='day'?(clock()<S.endAt?'오늘 장사 끝내기':'가게 정비로'):S.phase==='shop'?(S.day<CFG.days?(S.day+1)+'일차 시작':'결승 시작'):S.phase==='final'?(clock()<S.endAt?'결승 끝내기':'시상식으로'):'';
@@ -2959,7 +2979,7 @@ async function reset(all){
   const g=(S.gid||1)+1,o={};if(!all)list().forEach(p=>o['p'+p.num]={num:p.num,name:p.name,group:p.group,color:p.color,dev:p.dev,on:p.on!==false,at:NET.now(),gid:g});
   await NET.db.set('state',Object.assign({},STATE0,{open:S.open,openAt:S.openAt||0,made:S.made||0,gid:g,seq:(S.seq||0)+1}));await NET.db.set('fest',null);await NET.db.set('snow',null);await NET.db.set('fin',null);await NET.db.set('rival',null);await NET.db.set('players',all||!Object.keys(o).length?null:o);rev=0}
 /* ---- 조종 화면 ---- */
-const stuURL=()=>new URL('./index.html?c='+ROOM+'&v=11'+(DEMO?'&demo':''),location.href).href.replace('index.html','');
+const stuURL=()=>new URL('./index.html?c='+ROOM+'&v=12'+(DEMO?'&demo':''),location.href).href.replace('index.html','');
 let hk='',mk2='';
 function head(){
   const k=[ROOM,isOpen(),online].join();if(k===hk)return;hk=k;
@@ -3009,7 +3029,7 @@ function stat(p,me){ // 상태 글자: 선생님 화면에만 자세히
 function tile(p,me){const v=p.lv||{},s=stat(p,me);return`<button class="tl ${me&&s[1]==='x'?'bad':''}" data-w="${p.num}" style="border-top-color:${esc(p.color)}"><span class="a">${p.num}. ${esc(p.name)}</span><b>${won(allTotal(p))}</b><span class="z">${v.l>=0&&S.phase==='final'?[0,1,2].map(i=>`<i>${ICON.heart(i<v.l)}</i>`).join(''):v.c>=2&&active()?`${v.c}콤보`:''}<em class="${s[1]}">${s[0]}</em></span></button>`}
 const tiles=r=>r.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>spec(+b.dataset.w));
 let W_={n:0,f:false,beat:0,sw:0},tvG=false,tvQ=false;
-function spec(n,follow){W_.f=!!follow;if(follow)n=leader();if(!n)return;$('#spec').hidden=false;const f=$('#spec iframe');if(!f.src)f.src='index.html?v=11&view&c='+ROOM+(DEMO?'&demo':'');aim(n)}
+function spec(n,follow){W_.f=!!follow;if(follow)n=leader();if(!n)return;$('#spec').hidden=false;const f=$('#spec iframe');if(!f.src)f.src='index.html?v=12&view&c='+ROOM+(DEMO?'&demo':'');aim(n)}
 const leader=()=>{const R=(S.phase==='final'&&S.fin===2?byMul():ranked()).filter(p=>p.on!==false&&!(p.lv&&p.lv.o));return(R[0]||ranked()[0]||{}).num||0};
 function aim(n){W_.n=n;W_.beat=W_.sw=Date.now();NET.db.set('watch',{n,at:NET.now()});$('#spec iframe').contentWindow.postMessage({santaView:n},'*');specBar()}
 function specBar(){const p=P['p'+W_.n],R=ranked(),i=R.findIndex(x=>x.num===W_.n);if(!p){return specOff()}const k=[W_.n,p.name,i,R[i]&&R[i].tot,W_.f].join();if(k===specBar.k)return;specBar.k=k;
